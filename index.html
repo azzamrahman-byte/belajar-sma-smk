@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Belajar SMA/SMK</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --navy:#0b2545; --navy-deep:#071a33; --navy-soft:#13315c;
+        --green:#0a9d68; --green-dark:#078557; --green-soft:#e3f6ee;
+        --ink:#16283c; --muted:#5a6b7f; --line:#dfe7ef;
+        --bg:#ffffff; --wash:#f4f8fb; --card:#ffffff;
+        --amber:#f6b73c;
+        --radius:18px;
+        --shadow:0 10px 30px rgba(11,37,69,.10);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --ink:#e8eff7; --muted:#a7b8ca; --line:#26405f;
+          --bg:#0a1a2e; --wash:#0e2340; --card:#10263f;
+          --green-soft:#0d3527;
+          --shadow:0 10px 30px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0; font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+        color:var(--ink); background:var(--bg); line-height:1.55;
+        padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+        overflow-x:hidden;
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.75rem}
+      button{font-family:inherit; cursor:pointer}
+      a{color:inherit}
+      :focus-visible{outline:3px solid var(--amber); outline-offset:2px; border-radius:6px}
+
+      /* ---------- Subject rail (sticky nav) ---------- */
+      .rail{
+        position:sticky; top:0; z-index:60; background:var(--navy-deep);
+        display:flex; align-items:center; gap:.25rem;
+        padding:.45rem .75rem; overflow-x:auto; scrollbar-width:none;
+        box-shadow:0 2px 10px rgba(0,0,0,.25);
+      }
+      .rail::-webkit-scrollbar{display:none}
+      .rail-home{
+        flex:0 0 auto; display:inline-flex; align-items:center; gap:.45rem;
+        background:var(--green); color:#fff; border:0; border-radius:999px;
+        font-weight:800; font-size:.85rem; padding:.5rem .9rem; min-height:2.5rem;
+      }
+      .rail button.rail-item{
+        flex:0 0 auto; background:transparent; border:0; color:#dbe7f5;
+        font-weight:600; font-size:.88rem; padding:.5rem .8rem; border-radius:999px; min-height:2.5rem; white-space:nowrap;
+      }
+      .rail button.rail-item:hover{background:var(--navy-soft); color:#fff}
+      .rail button.rail-item.active{background:#fff; color:var(--navy)}
+
+      /* ---------- Hero ---------- */
+      .hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-deep) 78%); color:#fff; padding:3rem 1.25rem 3.4rem; text-align:center}
+      .hero h1{font-size:clamp(1.9rem,6vw,3.2rem); line-height:1.12; margin:0 0 .7rem; font-weight:800; letter-spacing:-.01em}
+      .hero h1 .hl{color:#3ddc97}
+      .hero p{color:#c4d6ea; max-width:620px; margin:0 auto 1.6rem; font-size:clamp(1rem,2.6vw,1.13rem)}
+      .search-wrap{position:relative; max-width:640px; margin:0 auto}
+      .search-box{display:flex; background:#fff; border-radius:999px; overflow:hidden; box-shadow:0 14px 34px rgba(0,0,0,.28)}
+      .search-box input{
+        flex:1; border:0; padding:.9rem 1.3rem; font-size:1rem; font-family:inherit; color:#16283c; min-width:0; background:#fff;
+      }
+      .search-box input:focus{outline:none}
+      .search-box button{
+        background:var(--green); color:#fff; border:0; font-weight:800; font-size:1rem;
+        padding:0 1.6rem; display:inline-flex; align-items:center; gap:.45rem;
+      }
+      .search-box button:hover{background:var(--green-dark)}
+      .suggest{
+        position:absolute; left:0; right:0; top:calc(100% + .5rem); background:var(--card); color:var(--ink);
+        border-radius:16px; box-shadow:var(--shadow); border:1px solid var(--line);
+        text-align:left; overflow:hidden; display:none; z-index:50; max-height:330px; overflow-y:auto;
+      }
+      .suggest.open{display:block}
+      .suggest button{
+        display:flex; width:100%; align-items:center; gap:.7rem; background:none; border:0; border-bottom:1px solid var(--line);
+        padding:.7rem 1rem; font-size:.95rem; text-align:left; color:var(--ink);
+      }
+      .suggest button:last-child{border-bottom:0}
+      .suggest button:hover,.suggest button.sel{background:var(--wash)}
+      .suggest .s-sub{font-size:.78rem; color:var(--muted); margin-left:auto; white-space:nowrap; font-weight:700}
+      .suggest .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+      .suggest .empty{padding:.9rem 1rem; color:var(--muted); font-size:.92rem}
+      .hero-chips{margin-top:1.3rem; display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center}
+      .hero-chips span{color:#9fb8d2; font-size:.9rem; align-self:center}
+      .hero-chips button{
+        background:rgba(255,255,255,.10); color:#eaf2fa; border:1px solid rgba(255,255,255,.22);
+        border-radius:999px; padding:.42rem .95rem; font-weight:600; font-size:.88rem; min-height:2.5rem;
+      }
+      .hero-chips button:hover{background:rgba(255,255,255,.2)}
+      .hero-stats{margin-top:1.8rem; display:flex; gap:1.6rem; justify-content:center; flex-wrap:wrap}
+      .hero-stats div{text-align:center}
+      .hero-stats b{display:block; font-size:1.35rem}
+      .hero-stats small{color:#9fb8d2; font-weight:600}
+
+      /* ---------- Sections ---------- */
+      .section{padding:2.6rem 1.25rem}
+      .section.wash{background:var(--wash)}
+      .inner{max-width:1120px; margin:0 auto}
+      .section h2{font-size:clamp(1.45rem,4vw,2rem); margin:0 0 .4rem; font-weight:800; letter-spacing:-.01em}
+      .section .lead{color:var(--muted); margin:0 0 1.6rem; max-width:640px}
+      .section-head{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:1.4rem}
+      .section-head h2{margin:0}
+      .section-head .lead{margin:.35rem 0 0}
+      .filter-box{display:flex; align-items:center; gap:.5rem; background:var(--card); border:1.5px solid var(--line); border-radius:999px; padding:0 .4rem 0 1rem}
+      .filter-box input{border:0; background:none; font-family:inherit; font-size:.95rem; color:var(--ink); min-height:2.6rem; width:190px}
+      .filter-box input:focus{outline:none}
+      .progress-pill{background:var(--green-soft); color:var(--green-dark); font-weight:800; font-size:.85rem; border-radius:999px; padding:.5rem 1rem}
+      @media (prefers-color-scheme: dark){ .progress-pill{color:#3ddc97} }
+
+      .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1.1rem}
+      .card{
+        background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:1.35rem; display:flex; flex-direction:column; gap:.55rem; box-shadow:0 3px 12px rgba(11,37,69,.05);
+      }
+      .card .icon{
+        width:52px; height:52px; border-radius:15px; display:grid; place-items:center; margin-bottom:.3rem;
+      }
+      .card .icon svg{width:27px; height:27px}
+      .card h3{margin:0; font-size:1.18rem; font-weight:800}
+      .card p{margin:0; color:var(--muted); font-size:.93rem; flex:1}
+      .card .meta{font-size:.8rem; font-weight:700; color:var(--muted)}
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+        border-radius:999px; border:0; font-weight:800; font-size:.95rem; padding:.65rem 1.4rem; min-height:2.75rem;
+        background:var(--green); color:#fff; text-decoration:none;
+      }
+      .btn:hover{background:var(--green-dark)}
+      .btn.navy{background:var(--navy); color:#fff}
+      .btn.navy:hover{background:var(--navy-soft)}
+      .btn.ghost{background:transparent; color:var(--ink); border:1.5px solid var(--line)}
+      .btn.ghost:hover{border-color:var(--muted)}
+      .btn:disabled{opacity:.55; cursor:default}
+      .card .btn{align-self:flex-start; margin-top:.4rem}
+      .no-result{grid-column:1/-1; text-align:center; color:var(--muted); padding:2rem 1rem; border:1.5px dashed var(--line); border-radius:var(--radius)}
+
+      .topic-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:1rem}
+      .topic-card{
+        display:flex; gap:.9rem; align-items:flex-start; text-align:left; width:100%;
+        background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1.05rem 1.15rem; color:var(--ink);
+      }
+      .topic-card:hover{border-color:var(--green)}
+      .topic-card .ticon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto}
+      .topic-card .ticon svg{width:22px;height:22px}
+      .topic-card b{display:block; font-size:1rem; line-height:1.3}
+      .topic-card small{color:var(--muted); font-weight:600}
+      .topic-card .done-badge{margin-left:auto; flex:0 0 auto; color:var(--green); font-weight:800; font-size:.78rem; display:none}
+      .topic-card.is-done .done-badge{display:block}
+
+      /* ---------- Kuis kilat ---------- */
+      .quiz-shell{background:var(--card); border:1px solid var(--line); border-radius:22px; padding:1.6rem; box-shadow:var(--shadow)}
+      .quiz-top{display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between; margin-bottom:1rem}
+      .quiz-top .score{font-weight:800; background:var(--wash); border-radius:999px; padding:.5rem 1rem; font-size:.92rem}
+      .qcard{border:1.5px solid var(--line); border-radius:16px; padding:1.1rem 1.2rem; margin-bottom:1rem}
+      .qcard .qtag{font-size:.75rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin-bottom:.35rem}
+      .qcard .qq{font-weight:700; margin:0 0 .8rem}
+      .opts{display:grid; gap:.5rem}
+      .opt{
+        display:flex; align-items:center; gap:.7rem; text-align:left; width:100%;
+        background:var(--wash); border:1.5px solid var(--line); border-radius:12px;
+        padding:.65rem .9rem; font-size:.95rem; font-weight:600; color:var(--ink); min-height:3rem;
+      }
+      .opt .letter{width:28px;height:28px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);display:grid;place-items:center;font-size:.8rem;font-weight:800;flex:0 0 auto}
+      .opt:hover:not(:disabled){border-color:var(--green)}
+      .opt.correct{background:var(--green-soft); border-color:var(--green); color:var(--ink)}
+      .opt.correct .letter{background:var(--green); color:#fff; border-color:var(--green)}
+      .opt.wrong{background:#fdecec; border-color:#e05252}
+      .opt.wrong .letter{background:#e05252; color:#fff; border-color:#e05252}
+      @media (prefers-color-scheme: dark){ .opt.wrong{background:#3d1a1a} }
+      .opt:disabled{cursor:default; opacity:.92}
+      .explain{display:none; margin-top:.8rem; font-size:.9rem; background:var(--wash); border-radius:10px; padding:.7rem .9rem; color:var(--ink)}
+      .explain.show{display:block}
+      .explain b{color:var(--green-dark)}
+      @media (prefers-color-scheme: dark){ .explain b{color:#3ddc97} }
+
+      /* ---------- Lesson view ---------- */
+      #lessonView{display:none}
+      .lesson-layout{max-width:1180px; margin:0 auto; display:grid; grid-template-columns:272px 1fr; gap:0; align-items:start}
+      .sidebar{
+        position:sticky; top:57px; max-height:calc(100vh - 57px); overflow-y:auto;
+        border-right:1px solid var(--line); padding:1.2rem 1rem 2rem;
+      }
+      .sidebar .subj-head{display:flex; align-items:center; gap:.6rem; margin-bottom:.4rem}
+      .sidebar .subj-head .icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+      .sidebar .subj-head .icon svg{width:20px;height:20px}
+      .sidebar .subj-head b{font-size:1.02rem}
+      .sidebar .side-label{font-size:.75rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:1rem 0 .45rem}
+      .side-item{
+        display:flex; width:100%; align-items:center; gap:.55rem; text-align:left; background:none; border:0; border-radius:10px;
+        padding:.6rem .7rem; font-size:.92rem; font-weight:600; color:var(--ink); min-height:2.75rem;
+      }
+      .side-item:hover{background:var(--wash)}
+      .side-item.active{background:var(--green-soft); color:var(--green-dark); font-weight:800}
+      @media (prefers-color-scheme: dark){ .side-item.active{color:#3ddc97} }
+      .side-item .tick{margin-left:auto; color:var(--green); font-weight:800; display:none}
+      .side-item.is-done .tick{display:block}
+      .side-item.small{font-size:.87rem; color:var(--muted)}
+      .lesson-main{padding:1.6rem 1.6rem 3rem; min-width:0}
+      .crumbs{display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-bottom:1rem}
+      .crumbs button{background:var(--wash); border:1px solid var(--line); border-radius:999px; padding:.45rem 1rem; font-weight:700; font-size:.88rem; color:var(--ink); min-height:2.5rem}
+      .crumbs button:hover{border-color:var(--green)}
+      .lesson-main h1{font-size:clamp(1.6rem,4.5vw,2.3rem); margin:.2rem 0 .5rem; line-height:1.2; font-weight:800}
+      .lesson-meta{display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.4rem}
+      .lesson-meta span{background:var(--wash); border:1px solid var(--line); border-radius:999px; padding:.32rem .8rem; font-size:.8rem; font-weight:700; color:var(--muted)}
+      .lesson-body p{margin:0 0 1rem; font-size:1.02rem}
+      .lesson-body code, .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; background:var(--wash); border:1px solid var(--line); border-radius:6px; padding:.08em .4em; font-size:.92em}
+      .keybox{background:var(--wash); border-radius:16px; padding:1.1rem 1.3rem; margin:1.4rem 0}
+      .keybox h3{margin:0 0 .6rem; font-size:1rem}
+      .keybox ul{margin:0; padding-left:1.2rem}
+      .keybox li{margin:.35rem 0}
+      .example{background:var(--green-soft); border-radius:16px; padding:1.2rem 1.35rem; margin:1.4rem 0}
+      .example h3{margin:0 0 .5rem; font-size:1rem; color:var(--green-dark)}
+      @media (prefers-color-scheme: dark){ .example h3{color:#3ddc97} }
+      .example p{margin:.3rem 0}
+      .example ol{margin:.4rem 0 0; padding-left:1.25rem}
+      .example li{margin:.3rem 0}
+      .lesson-quiz{margin-top:2rem}
+      .lesson-quiz h2{font-size:1.35rem; margin:0 0 .3rem}
+      .lesson-quiz .lead{color:var(--muted); margin:0 0 1.1rem}
+      .lesson-nav{display:flex; flex-wrap:wrap; gap:.7rem; justify-content:space-between; margin-top:2.2rem; border-top:1px solid var(--line); padding-top:1.4rem}
+      .done-row{margin-top:1.6rem; display:flex; flex-wrap:wrap; gap:.8rem; align-items:center}
+      .done-row .state{font-weight:700; color:var(--muted); font-size:.92rem}
+
+      footer{background:var(--navy-deep); color:#c4d6ea; padding:2.2rem 1.25rem 2.6rem; text-align:center}
+      footer b{color:#fff}
+      footer p{margin:.4rem auto 0; max-width:560px; font-size:.92rem}
+
+      @media (max-width:820px){
+        .lesson-layout{grid-template-columns:1fr}
+        .sidebar{position:static; max-height:none; border-right:0; border-bottom:1px solid var(--line); padding:1rem 1rem .6rem}
+        .sidebar .side-topics{display:flex; gap:.5rem; overflow-x:auto; padding-bottom:.5rem; scrollbar-width:none}
+        .sidebar .side-topics::-webkit-scrollbar{display:none}
+        .side-item{flex:0 0 auto; width:auto; border:1px solid var(--line); border-radius:999px; white-space:nowrap}
+        .side-item.active{border-color:var(--green)}
+        .sidebar .side-others{display:none}
+        .lesson-main{padding:1.3rem 1.15rem 2.6rem}
+        .filter-box input{width:150px}
+        .hero{padding:2.2rem 1.1rem 2.8rem}
+        .search-box button{padding:0 1.1rem}
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Subject rail -->
+    <nav class="rail" id="rail" aria-label="Daftar mata pelajaran">
+      <button class="rail-home" id="railHome" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/></svg>
+        Beranda
+      </button>
+      <!-- rail items injected -->
+    </nav>
+
+    <!-- ============ HOME VIEW ============ -->
+    <div id="homeView">
+      <header class="hero">
+        <h1>Belajar pelajaran SMA/SMK,<br /><span class="hl">selangkah demi selangkah.</span></h1>
+        <p>Materi ringkas, contoh soal yang dikerjakan bareng, dan latihan dengan pembahasan langsung — untuk semua pelajaran umum kelas X, XI, dan XII.</p>
+        <div class="search-wrap">
+          <form class="search-box" id="searchForm" role="search">
+            <input id="searchInput" type="search" placeholder="Cari materi… coba &quot;hukum newton&quot; atau &quot;teks eksposisi&quot;" aria-label="Cari materi pelajaran" autocomplete="off" />
+            <button type="submit" aria-label="Cari">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+              Cari
+            </button>
+          </form>
+          <div class="suggest" id="suggest" role="listbox" aria-label="Saran pencarian"></div>
+        </div>
+        <div class="hero-chips">
+          <span>Populer:</span>
+          <button type="button" data-goto="fisika,1">Hukum Newton</button>
+          <button type="button" data-goto="matematika,1">Persamaan Kuadrat</button>
+          <button type="button" data-goto="informatika,0">Berpikir Komputasional</button>
+          <button type="button" data-goto="sejarah,0">Proklamasi Kemerdekaan</button>
+        </div>
+        <div class="hero-stats">
+          <div><b>12</b><small>Mata pelajaran</small></div>
+          <div><b>36</b><small>Topik materi</small></div>
+          <div><b>72</b><small>Soal latihan</small></div>
+          <div><b id="statDone">0</b><small>Topik kamu selesaikan</small></div>
+        </div>
+      </header>
+
+      <section class="section" id="katalog">
+        <div class="inner">
+          <div class="section-head">
+            <div>
+              <h2>Pilih mata pelajaran</h2>
+              <p class="lead">Setiap pelajaran berisi tiga topik inti dengan contoh dan latihan. Klik untuk langsung mulai.</p>
+            </div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+              <span class="progress-pill" id="progressPill">0 dari 36 topik selesai</span>
+              <label class="filter-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+                <input id="filterInput" type="search" placeholder="Saring pelajaran…" aria-label="Saring mata pelajaran" />
+              </label>
+            </div>
+          </div>
+          <div class="grid" id="subjectGrid"></div>
+        </div>
+      </section>
+
+      <section class="section wash">
+        <div class="inner">
+          <h2>Topik yang sering dipelajari</h2>
+          <p class="lead">Lompat langsung ke materi yang paling sering dibuka siswa menjelang ulangan dan ujian.</p>
+          <div class="topic-list" id="popularList"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="inner">
+          <h2>Kuis kilat campuran</h2>
+          <p class="lead">Lima soal acak dari semua pelajaran. Jawab, langsung lihat pembahasannya, dan cek skor akhirmu.</p>
+          <div class="quiz-shell">
+            <div class="quiz-top">
+              <b id="kilatStatus">Siap menguji ingatanmu?</b>
+              <span class="score" id="kilatScore">Skor: 0 / 0</span>
+              <button class="btn" type="button" id="kilatBtn">Mulai kuis kilat</button>
+            </div>
+            <div id="kilatBody">
+              <p style="color:var(--muted);margin:.4rem 0">Tekan tombol di atas untuk memuat 5 soal acak. Setiap jawaban langsung dinilai dan diberi pembahasan singkat.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wash">
+        <div class="inner">
+          <h2>Cara belajar di sini</h2>
+          <p class="lead">Tiga langkah sederhana, sama untuk semua topik.</p>
+          <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">
+            <div class="card">
+              <h3>1. Baca ringkasannya</h3>
+              <p>Setiap topik diringkas jadi konsep inti yang mudah dipindai — tanpa bertele-tele, langsung ke intinya.</p>
+            </div>
+            <div class="card">
+              <h3>2. Ikuti contohnya</h3>
+              <p>Contoh soal dikerjakan langkah demi langkah supaya kamu paham caranya, bukan sekadar hafal jawabannya.</p>
+            </div>
+            <div class="card">
+              <h3>3. Uji dirimu</h3>
+              <p>Dua soal latihan di akhir setiap topik, lengkap dengan penilaian dan pembahasan saat itu juga.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <b>Belajar SMA/SMK</b>
+        <p>Materi belajar mandiri untuk pelajaran umum SMA dan SMK di Indonesia — Matematika, bahasa, sains, sosial, PPKn, dan Informatika. Belajar sedikit demi sedikit, setiap hari.</p>
+      </footer>
+    </div>
+
+    <!-- ============ LESSON VIEW ============ -->
+    <div id="lessonView">
+      <div class="lesson-layout">
+        <aside class="sidebar" id="sidebar" aria-label="Daftar topik"></aside>
+        <main class="lesson-main" id="lessonMain"></main>
+      </div>
+    </div>
+
+    <script>
+/* ================= DATA ================= */
+var ICONS = {
+  sigma:'<svg viewBox="0 0 24 24" fill="none" stroke="ICONCOLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5H8l6 7-6 7h10"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="ICONCOLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 18V5.5"/><path d="M8 7.5h8"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="ICONCOLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>',
+  atom:'<svg viewBox="0 0 24 24" fill="none" stroke="ICONCOLOR" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.6" fill="ICONCOLOR"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/></svg>',
+  flask:'<svg viewBox="0 0 24 24" fill="none" stroke="ICONCOLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4M10 3v5.2L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14 8.2V3"/><path d="M7.5 14h9"/></svg>',
+  leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="ICONCOLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 9 12 4 20 4c0 8-5 15-15 15z"/><path d="M5 19c3-6 7-9 11-11"/></svg>',
+  landmark:'<svg viewBox="0 0 24 24" fill="none" stroke="ICONCOLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20.5h18"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="ICONCOLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="ICONCOLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M8 16v-5M12.5 16V8M17 16v-8"/></svg>',
+  people:'<svg viewBox="0 0 24 24" fill="none" stroke="ICONCOLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M16 5.7a3.2 3.2 0 0 1 0 5.9M18.6 15.4c1.1.8 1.9 2.2 2.1 4.1"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="ICONCOLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.8z"/><path d="m12 7.2 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="ICONCOLOR" stroke="none"/></svg>',
+  code:'<svg viewBox="0 0 24 24" fill="none" stroke="ICONCOLOR" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>'
+};
+
+var SUBJECTS = [
+{ id:"matematika", name:"Matematika", icon:"sigma", color:"#2563eb", soft:"#e3ecfd",
+  tag:"Aljabar, geometri, dan statistika — fondasi logika dan hitungan untuk semua jurusan.",
+  topics:[
+   { title:"Eksponen & Logaritma", kelas:"Kelas X", menit:6,
+     body:["Eksponen (bilangan berpangkat) menyatakan perkalian berulang: <code>2⁵</code> artinya 2 dikali dirinya sendiri lima kali. Tiga sifat yang paling sering dipakai adalah <code>aᵐ × aⁿ = aᵐ⁺ⁿ</code>, <code>aᵐ ÷ aⁿ = aᵐ⁻ⁿ</code>, dan <code>(aᵐ)ⁿ = aᵐⁿ</code>. Pangkat nol selalu bernilai 1, dan pangkat negatif berarti kebalikan: <code>a⁻ⁿ = 1/aⁿ</code>.",
+           "Logaritma adalah kebalikan dari eksponen. Jika <code>10³ = 1000</code>, maka <code>log 1000 = 3</code>. Secara umum, <code>ᵃlog b = c</code> berarti <code>aᶜ = b</code>. Logaritma dipakai untuk menghitung pertumbuhan, skala gempa, sampai tingkat keasaman (pH) di kimia."],
+     points:["aᵐ × aⁿ = aᵐ⁺ⁿ — pangkat dijumlahkan saat basis sama dikalikan","ᵃlog b = c ⟺ aᶜ = b — logaritma adalah invers eksponen","a⁰ = 1 untuk semua a ≠ 0, dan a⁻ⁿ = 1/aⁿ"],
+     example:{ title:"Hitung 2³ × 2⁴ dan ²log 32",
+       steps:["2³ × 2⁴: basisnya sama (2), jadi pangkat dijumlahkan → 2³⁺⁴ = 2⁷ = 128.","²log 32: cari pangkat yang membuat 2 menjadi 32. Karena 2⁵ = 32, maka ²log 32 = 5."] },
+     quiz:[
+       { q:"Hasil dari 3² × 3³ adalah…", opts:["81","243","729","27"], a:1, ex:"Basis sama, pangkat dijumlahkan: 3²⁺³ = 3⁵ = 243." },
+       { q:"Nilai dari log 1000 (basis 10) adalah…", opts:["2","4","3","100"], a:2, ex:"Karena 10³ = 1000, maka log 1000 = 3." } ] },
+   { title:"Persamaan Kuadrat", kelas:"Kelas X", menit:7,
+     body:["Persamaan kuadrat berbentuk <code>ax² + bx + c = 0</code> dengan a ≠ 0. Cara menyelesaikannya ada tiga: memfaktorkan, melengkapkan kuadrat, atau memakai rumus abc: <code>x = (−b ± √(b² − 4ac)) / 2a</code>.",
+           "Bagian di dalam akar, <code>D = b² − 4ac</code>, disebut diskriminan. Jika D &gt; 0 ada dua akar berbeda, D = 0 akarnya kembar, dan D &lt; 0 tidak ada akar real. Jumlah akar selalu <code>−b/a</code> dan hasil kalinya <code>c/a</code>."],
+     points:["Rumus abc: x = (−b ± √D) / 2a, dengan D = b² − 4ac","D > 0 → dua akar real berbeda; D = 0 → akar kembar; D < 0 → tidak ada akar real","Jumlah akar = −b/a, hasil kali akar = c/a"],
+     example:{ title:"Selesaikan x² − 5x + 6 = 0",
+       steps:["Cari dua bilangan yang hasil kalinya 6 dan jumlahnya −5: yaitu −2 dan −3.","Faktorkan: (x − 2)(x − 3) = 0.","Jadi akarnya x = 2 atau x = 3. Cek jumlah akar: 2 + 3 = 5 = −(−5)/1 ✓"] },
+     quiz:[
+       { q:"Akar-akar dari x² − 7x + 10 = 0 adalah…", opts:["1 dan 10","−2 dan −5","2 dan 5","5 dan 7"], a:2, ex:"Dua bilangan berjumlah 7 dan berkalian 10 adalah 2 dan 5, jadi (x−2)(x−5)=0." },
+       { q:"Diskriminan dari x² + 4x + 4 = 0 adalah…", opts:["16","8","4","0"], a:3, ex:"D = b² − 4ac = 16 − 16 = 0, artinya akarnya kembar (x = −2)." } ] },
+   { title:"Statistika: Mean, Median, Modus", kelas:"Kelas X", menit:6,
+     body:["Statistika membantu merangkum data menjadi angka yang mudah dibaca. <b>Mean</b> adalah rata-rata: jumlah semua data dibagi banyaknya data. <b>Median</b> adalah nilai tengah setelah data diurutkan. <b>Modus</b> adalah nilai yang paling sering muncul.",
+           "Median berguna saat ada nilai ekstrem, karena tidak ikut terseret seperti mean. Misalnya rata-rata gaji bisa terlihat besar karena satu orang bergaji sangat tinggi, tetapi median menunjukkan nilai tengah yang lebih mewakili."],
+     points:["Mean = jumlah data ÷ banyak data","Median = nilai tengah data yang sudah diurutkan","Modus = nilai dengan frekuensi terbesar"],
+     example:{ title:"Data nilai: 4, 6, 6, 8, 11",
+       steps:["Mean: (4+6+6+8+11) ÷ 5 = 35 ÷ 5 = 7.","Median: data sudah urut, nilai tengahnya adalah data ke-3 → 6.","Modus: nilai yang paling sering muncul adalah 6 (muncul dua kali)."] },
+     quiz:[
+       { q:"Mean dari 2, 4, 6, 8, 10 adalah…", opts:["5","6","7","30"], a:1, ex:"(2+4+6+8+10) ÷ 5 = 30 ÷ 5 = 6." },
+       { q:"Modus dari data 3, 5, 3, 7, 3, 9 adalah…", opts:["5","7","9","3"], a:3, ex:"Angka 3 muncul tiga kali, paling sering dibanding nilai lain." } ] }
+  ]},
+{ id:"bindonesia", name:"Bahasa Indonesia", icon:"book", color:"#dc2626", soft:"#fde8e8",
+  tag:"Teks laporan, eksposisi, dan kaidah bahasa — bekal menulis rapi untuk tugas apa pun.",
+  topics:[
+   { title:"Teks Laporan Hasil Observasi", kelas:"Kelas X", menit:6,
+     body:["Teks laporan hasil observasi (LHO) menyajikan informasi tentang suatu objek berdasarkan pengamatan langsung. Isinya <b>faktual dan objektif</b> — berdasarkan kenyataan, bukan pendapat atau karangan penulis.",
+           "Strukturnya ada tiga: <b>pernyataan umum</b> (pengenalan objek secara garis besar), <b>deskripsi bagian</b> (rincian bagian-bagian objek), dan <b>deskripsi manfaat</b> (kegunaan objek bagi kehidupan). Objeknya bisa makhluk hidup, benda, tempat, atau fenomena alam."],
+     points:["Bersifat faktual, objektif, dan informatif","Struktur: pernyataan umum → deskripsi bagian → deskripsi manfaat","Menggunakan istilah teknis sesuai bidang yang diamati"],
+     example:{ title:"Mengenali struktur dalam paragraf",
+       steps:["Paragraf: “Kucing adalah mamalia kecil pemakan daging yang banyak dipelihara manusia.” → ini pernyataan umum, mengenalkan objek.","Paragraf berikutnya merinci bulu, mata, dan kebiasaan kucing → deskripsi bagian.","Paragraf penutup tentang manfaat kucing sebagai hewan peliharaan → deskripsi manfaat."] },
+     quiz:[
+       { q:"Ciri utama teks laporan hasil observasi adalah…", opts:["Mengandung pendapat pribadi penulis","Bersifat faktual dan objektif","Bertujuan menghibur pembaca","Menggunakan alur cerita"], a:1, ex:"LHO menyajikan fakta hasil pengamatan secara objektif, tanpa opini penulis." },
+       { q:"Struktur pertama teks laporan hasil observasi adalah…", opts:["Deskripsi manfaat","Deskripsi bagian","Pernyataan umum","Kesimpulan"], a:2, ex:"Teks dibuka dengan pernyataan umum yang mengenalkan objek secara garis besar." } ] },
+   { title:"Teks Eksposisi", kelas:"Kelas X", menit:6,
+     body:["Teks eksposisi menyampaikan gagasan dan informasi disertai argumen yang logis, dengan tujuan <b>memberi tahu dan meyakinkan</b> pembaca bahwa pendapat penulis beralasan.",
+           "Strukturnya: <b>tesis</b> (pernyataan pendapat di awal), <b>argumentasi</b> (alasan dan bukti pendukung, bisa berupa data atau fakta), dan <b>penegasan ulang</b> (menyimpulkan kembali pendapat di akhir). Bahasa yang dipakai lugas dan denotatif — sesuai makna sebenarnya."],
+     points:["Tujuan: menyampaikan informasi dan argumen secara meyakinkan","Struktur: tesis → argumentasi → penegasan ulang","Argumen diperkuat fakta, data, atau contoh nyata"],
+     example:{ title:"Menemukan tesis dalam teks",
+       steps:["Kalimat: “Membaca buku setiap hari terbukti meningkatkan prestasi belajar siswa.” → ini tesis, berisi pendapat penulis.","Kalimat berikutnya mengutip hasil penelitian dan contoh → argumentasi.","Kalimat terakhir mengulang pentingnya membaca dengan redaksi berbeda → penegasan ulang."] },
+     quiz:[
+       { q:"Bagian teks eksposisi yang berisi pendapat awal penulis disebut…", opts:["Argumentasi","Tesis","Penegasan ulang","Orientasi"], a:1, ex:"Tesis adalah pernyataan pendapat yang disampaikan di bagian awal teks." },
+       { q:"Fungsi bagian argumentasi adalah…", opts:["Menghibur pembaca","Menutup teks","Memberi alasan dan bukti pendukung tesis","Memperkenalkan tokoh"], a:2, ex:"Argumentasi memuat alasan logis beserta fakta atau data yang memperkuat tesis." } ] },
+   { title:"Kaidah Kebahasaan & Ejaan", kelas:"Kelas XI", menit:6,
+     body:["Ejaan yang disempurnakan (PUEBI) mengatur penulisan huruf kapital, tanda baca, dan kata. Huruf kapital dipakai di awal kalimat, nama orang, nama tempat, dan nama lembaga — tetapi <b>tidak</b> untuk nama jabatan yang tidak diikuti nama, misalnya “presiden menyampaikan pidato”.",
+           "Kesalahan yang paling sering muncul adalah kata depan <i>di</i> dan awalan <i>di-</i>. Kata depan <i>di</i> (menunjukkan tempat) ditulis terpisah: <i>di rumah, di sekolah</i>. Awalan <i>di-</i> pada kata kerja pasif ditulis serangkai: <i>ditulis, dibaca, dikerjakan</i>."],
+     points:["Huruf kapital untuk nama diri dan awal kalimat","Kata depan di/ke/dari ditulis terpisah dari kata berikutnya","Awalan di- pada kata kerja pasif ditulis serangkai"],
+     example:{ title:"Memperbaiki kalimat",
+       steps:["Kalimat awal: “Buku itu ditaruh diruang guru.”","Kata “ditaruh” adalah kata kerja pasif → awalan di- serangkai, sudah benar.","Kata “diruang” menunjukkan tempat → kata depan di harus dipisah: “di ruang guru”."] },
+     quiz:[
+       { q:"Penulisan yang benar adalah…", opts:["di baca","dimana","di sekolah","disekolah"], a:2, ex:"“Di sekolah” menunjukkan tempat, jadi kata depan di ditulis terpisah." },
+       { q:"Kalimat dengan huruf kapital yang benar adalah…", opts:["Presiden Joko menghadiri rapat di jakarta.","presiden menghadiri Rapat di Jakarta.","Presiden menghadiri rapat di Jakarta.","Presiden Menghadiri Rapat Di Jakarta."] , a:2, ex:"Awal kalimat dan nama tempat (Jakarta) memakai huruf kapital; kata lain tidak." } ] }
+  ]},
+{ id:"binggris", name:"Bahasa Inggris", icon:"globe", color:"#7c3aed", soft:"#efe8fd",
+  tag:"Tenses, narrative, and descriptive texts — English for school and beyond.",
+  topics:[
+   { title:"Simple Present Tense", kelas:"Kelas X", menit:6,
+     body:["Simple present tense digunakan untuk kebiasaan sehari-hari dan fakta umum: <i>The sun rises in the east.</i> Polanya adalah <code>Subject + Verb 1</code>. Untuk subjek orang ketiga tunggal (<i>he, she, it</i>, atau satu nama), kata kerja ditambah <b>-s/-es</b>: <i>She plays, He watches.</i>",
+           "Kata keterangan yang sering menyertainya antara lain <i>always, usually, every day, often</i>. Untuk kalimat negatif dan tanya, gunakan <i>do/does</i>: <i>She does not (doesn't) like coffee. Does he study English?</i>"],
+     points:["Untuk fakta umum dan kegiatan rutin","He/she/it + verb + s/es; I/you/we/they + verb dasar","Negatif dan tanya memakai do/does"],
+     example:{ title:"Membuat kalimat yang benar",
+       steps:["Subjek: “Rani” (orang ketiga tunggal) → kata kerja harus ditambah -s.","“Rani go to school by bus every day” → salah.","Benar: “Rani goes to school by bus every day.” (go → goes karena berakhiran -o, ditambah -es.)"] },
+     quiz:[
+       { q:"He ___ to school every day.", opts:["go","goes","going","gone"], a:1, ex:"Subjek “he” adalah orang ketiga tunggal, jadi go menjadi goes." },
+       { q:"Kalimat yang benar adalah…", opts:["They plays football on Sundays.","She don't like spicy food.","We study English twice a week.","He don't go to school."], a:2, ex:"Subjek “we” memakai kata kerja dasar tanpa -s: “We study English twice a week.”" } ] },
+   { title:"Narrative Text", kelas:"Kelas X", menit:6,
+     body:["Narrative text adalah teks cerita — legenda, dongeng, fabel — yang bertujuan menghibur pembaca. Karena menceritakan kejadian masa lalu, tense utamanya adalah <b>simple past</b> (<i>lived, went, said</i>).",
+           "Strukturnya: <b>orientation</b> (pengenalan tokoh, tempat, waktu — biasanya diawali <i>once upon a time</i>), <b>complication</b> (munculnya masalah), <b>resolution</b> (penyelesaian masalah), dan kadang <b>re-orientation</b> (pesan moral di akhir)."],
+     points:["Tujuan: menghibur lewat cerita masa lalu","Struktur: orientation → complication → resolution","Menggunakan simple past tense dan kata hubung waktu (then, suddenly, finally)"],
+     example:{ title:"Mengurutkan struktur cerita",
+       steps:["“Once upon a time, there lived an old woman in a small village.” → orientation.","“One day, her only cow was stolen.” → complication, masalah muncul.","“With the help of her neighbours, she found the cow and lived peacefully.” → resolution."] },
+     quiz:[
+       { q:"Bagian narrative text yang memperkenalkan tokoh dan latar adalah…", opts:["Complication","Resolution","Orientation","Re-orientation"], a:2, ex:"Orientation membuka cerita dengan pengenalan tokoh, tempat, dan waktu." },
+       { q:"Tense yang paling banyak digunakan dalam narrative text adalah…", opts:["Simple present","Simple past","Present continuous","Future tense"], a:1, ex:"Cerita menceritakan kejadian yang sudah berlalu, jadi memakai simple past." } ] },
+   { title:"Descriptive Text", kelas:"Kelas X", menit:5,
+     body:["Descriptive text menggambarkan seseorang, tempat, atau benda secara rinci supaya pembaca seolah melihatnya langsung. Strukturnya dua: <b>identification</b> (memperkenalkan apa yang digambarkan) dan <b>description</b> (rincian ciri-cirinya).",
+           "Teks ini banyak memakai <b>kata sifat</b> (adjective) seperti <i>beautiful, tall, friendly</i> dan kata kerja penghubung <i>is, has, looks</i>. Tense yang dipakai adalah simple present karena menggambarkan keadaan yang berlaku sekarang."],
+     points:["Struktur: identification → description","Banyak kata sifat dan rincian pancaindra","Menggunakan simple present tense"],
+     example:{ title:"Mengenali dua bagiannya",
+       steps:["“Borobudur is a famous Buddhist temple in Central Java.” → identification.","“It has nine stacked platforms and more than 500 Buddha statues.” → description, berisi rincian."] },
+     quiz:[
+       { q:"Tujuan utama descriptive text adalah…", opts:["Menceritakan pengalaman pribadi","Menggambarkan sesuatu secara rinci","Memberi petunjuk langkah-langkah","Meyakinkan pembaca"], a:1, ex:"Descriptive text bertujuan menggambarkan objek dengan rincian ciri-cirinya." },
+       { q:"Kata berikut yang merupakan adjective adalah…", opts:["quickly","beautiful","run","temple"], a:1, ex:"“Beautiful” adalah kata sifat; quickly kata keterangan, run kata kerja, temple kata benda." } ] }
+  ]},
+{ id:"fisika", name:"Fisika", icon:"atom", color:"#0e7490", soft:"#e0f3f8",
+  tag:"Gerak, gaya, dan energi — memahami kenapa benda bergerak dan berhenti.",
+  topics:[
+   { title:"Besaran & Satuan", kelas:"Kelas X", menit:5,
+     body:["Besaran adalah segala sesuatu yang dapat diukur dan dinyatakan dengan angka. Ada tujuh <b>besaran pokok</b> dengan satuan SI: panjang (meter), massa (kilogram), waktu (sekon), suhu (kelvin), kuat arus (ampere), jumlah zat (mol), dan intensitas cahaya (kandela).",
+           "<b>Besaran turunan</b> diturunkan dari besaran pokok, misalnya kecepatan (m/s), luas (m²), dan gaya (newton = kg·m/s²). Konsisten memakai satuan SI membuat hasil pengukuran bisa dibandingkan di seluruh dunia."],
+     points:["Ada 7 besaran pokok dengan satuan SI masing-masing","Besaran turunan = gabungan besaran pokok, contoh gaya (newton)","Pengukuran yang baik memperhatikan ketelitian alat ukur"],
+     example:{ title:"Menghitung kecepatan sebagai besaran turunan",
+       steps:["Sebuah sepeda menempuh 100 meter dalam 20 sekon.","Kecepatan = jarak ÷ waktu = 100 ÷ 20 = 5 m/s.","Satuan m/s menunjukkan kecepatan adalah besaran turunan dari panjang dan waktu."] },
+     quiz:[
+       { q:"Satuan SI untuk suhu adalah…", opts:["Celcius","Fahrenheit","Kelvin","Joule"], a:2, ex:"Dalam SI, satuan suhu adalah kelvin (K), bukan celcius." },
+       { q:"Besaran berikut yang termasuk besaran turunan adalah…", opts:["Massa","Panjang","Waktu","Gaya"], a:3, ex:"Gaya diturunkan dari massa × percepatan, satuannya newton." } ] },
+   { title:"Hukum Newton", kelas:"Kelas X", menit:7,
+     body:["Hukum I Newton (hukum kelembaman/inersia): benda diam tetap diam dan benda bergerak lurus beraturan tetap bergerak, kecuali ada gaya luar yang bekerja. Itulah sebabnya penumpang terdorong ke depan saat mobil direm mendadak.",
+           "Hukum II: percepatan sebanding dengan gaya total dan berbanding terbalik dengan massa — <code>F = m × a</code>. Hukum III: setiap aksi menimbulkan reaksi yang sama besar dan berlawanan arah, seperti roket yang mendorong gas ke bawah dan terdorong ke atas."],
+     points:["Hukum I: benda mempertahankan keadaannya (inersia)","Hukum II: F = m × a","Hukum III: aksi = −reaksi, pada dua benda berbeda"],
+     example:{ title:"Menghitung percepatan balok",
+       steps:["Balok bermassa 4 kg didorong gaya 20 N di lantai licin.","Gunakan F = m × a → a = F ÷ m = 20 ÷ 4 = 5 m/s².","Jadi balok dipercepat 5 m/s² searah gaya dorong."] },
+     quiz:[
+       { q:"Benda bermassa 2 kg diberi gaya 10 N. Percepatannya adalah…", opts:["2 m/s²","5 m/s²","12 m/s²","20 m/s²"], a:1, ex:"a = F ÷ m = 10 ÷ 2 = 5 m/s²." },
+       { q:"Penumpang terdorong ke depan saat bus direm mendadak adalah contoh…", opts:["Hukum II Newton","Hukum III Newton","Hukum I Newton (inersia)","Hukum gravitasi"], a:2, ex:"Tubuh mempertahankan geraknya — itulah kelembaman pada Hukum I Newton." } ] },
+   { title:"Gerak Lurus", kelas:"Kelas X", menit:7,
+     body:["Pada <b>Gerak Lurus Beraturan (GLB)</b>, kecepatan tetap dan percepatan nol, sehingga jarak dirumuskan <code>s = v × t</code>. Pada <b>Gerak Lurus Berubah Beraturan (GLBB)</b>, kecepatan berubah secara teratur karena percepatan tetap: <code>vₜ = v₀ + a·t</code> dan <code>s = v₀·t + ½·a·t²</code>.",
+           "Contoh GLBB dalam keseharian: mobil yang mulai melaju dari lampu merah (dipercepat) dan bola yang jatuh bebas karena gravitasi (a ≈ 9,8 m/s²)."],
+     points:["GLB: v tetap, a = 0, s = v × t","GLBB: a tetap, vₜ = v₀ + at","Gerak jatuh bebas adalah GLBB dengan a = g ≈ 9,8 m/s²"],
+     example:{ title:"Mobil dari keadaan diam",
+       steps:["Mobil mulai bergerak (v₀ = 0) dengan percepatan 2 m/s² selama 3 sekon.","vₜ = v₀ + a·t = 0 + 2×3 = 6 m/s.","Jaraknya: s = ½·a·t² = ½×2×9 = 9 meter."] },
+     quiz:[
+       { q:"Bus bergerak dengan kecepatan tetap 15 m/s selama 10 sekon. Jarak yang ditempuh…", opts:["25 m","1,5 m","150 m","1500 m"], a:2, ex:"GLB: s = v × t = 15 × 10 = 150 m." },
+       { q:"Pada GLB, nilai percepatan adalah…", opts:["Tetap dan besar","Nol","Selalu bertambah","Sama dengan kecepatan"], a:1, ex:"GLB berarti kecepatan tidak berubah, jadi percepatannya nol." } ] }
+  ]},
+{ id:"kimia", name:"Kimia", icon:"flask", color:"#059669", soft:"#e2f6ec",
+  tag:"Atom, tabel periodik, dan ikatan — dunia kecil di balik semua benda.",
+  topics:[
+   { title:"Struktur Atom", kelas:"Kelas X", menit:6,
+     body:["Atom terdiri atas <b>inti atom</b> yang berisi proton (bermuatan positif) dan neutron (netral), dikelilingi <b>elektron</b> (bermuatan negatif) yang bergerak pada kulit-kulit atom.",
+           "<b>Nomor atom (Z)</b> menunjukkan jumlah proton — inilah identitas suatu unsur. <b>Nomor massa (A)</b> adalah jumlah proton + neutron. Pada atom netral, jumlah elektron sama dengan jumlah proton. Contoh: natrium (Na) dengan Z = 11 memiliki 11 proton dan 11 elektron."],
+     points:["Inti atom: proton (+) dan neutron (netral); kulit: elektron (−)","Nomor atom Z = jumlah proton","Atom netral: proton = elektron; A = proton + neutron"],
+     example:{ title:"Menganalisis atom aluminium",
+       steps:["Aluminium (Al) memiliki Z = 13 dan A = 27.","Jumlah proton = 13, dan elektron = 13 (atom netral).","Jumlah neutron = A − Z = 27 − 13 = 14."] },
+     quiz:[
+       { q:"Partikel penyusun inti atom adalah…", opts:["Proton dan elektron","Elektron dan neutron","Proton dan neutron","Proton saja"], a:2, ex:"Inti atom berisi proton dan neutron; elektron bergerak mengelilingi inti." },
+       { q:"Unsur dengan nomor atom 8 memiliki jumlah proton sebanyak…", opts:["16","8","4","Tidak bisa ditentukan"], a:1, ex:"Nomor atom (Z) selalu sama dengan jumlah proton: 8." } ] },
+   { title:"Tabel Periodik Unsur", kelas:"Kelas X", menit:6,
+     body:["Tabel periodik modern menyusun unsur berdasarkan kenaikan <b>nomor atom</b>. Kolom vertikal disebut <b>golongan</b> (ada 18) dan baris horizontal disebut <b>periode</b> (ada 7).",
+           "Unsur-unsur dalam satu golongan memiliki jumlah elektron terluar yang sama, sehingga sifat kimianya mirip. Golongan IA (selain hidrogen) adalah logam alkali yang sangat reaktif, sedangkan golongan VIIIA adalah gas mulia yang stabil dan sukar bereaksi."],
+     points:["Kolom vertikal = golongan; baris horizontal = periode","Susunan modern berdasarkan kenaikan nomor atom","Segolongan → elektron valensi sama → sifat kimia mirip"],
+     example:{ title:"Membaca posisi natrium",
+       steps:["Natrium (Na), Z = 11, konfigurasi elektronnya 2, 8, 1.","Elektron valensi 1 → golongan IA.","Jumlah kulit terisi 3 → periode 3."] },
+     quiz:[
+       { q:"Baris horizontal pada tabel periodik disebut…", opts:["Golongan","Blok","Periode","Deret"], a:2, ex:"Baris horizontal disebut periode; kolom vertikal disebut golongan." },
+       { q:"Unsur-unsur segolongan memiliki kemiripan sifat karena…", opts:["Nomor massanya sama","Jumlah elektron valensinya sama","Jumlah kulitnya sama","Wujudnya selalu sama"], a:1, ex:"Elektron valensi menentukan perilaku kimia, dan unsur segolongan punya elektron valensi sama." } ] },
+   { title:"Ikatan Kimia", kelas:"Kelas X", menit:7,
+     body:["Atom berikatan untuk mencapai kestabilan seperti gas mulia (aturan oktet: 8 elektron terluar). <b>Ikatan ion</b> terjadi lewat serah-terima elektron, umumnya antara logam dan nonlogam — contohnya NaCl (garam dapur): natrium melepas 1 elektron, klor menerimanya.",
+           "<b>Ikatan kovalen</b> terjadi lewat pemakaian bersama pasangan elektron, umumnya antar-nonlogam, seperti pada H₂O dan CO₂. Senyawa ion umumnya berwujud padat kristal dengan titik leleh tinggi, sedangkan banyak senyawa kovalen berwujud cair atau gas."],
+     points:["Tujuan ikatan: mencapai kestabilan (oktet/duplet)","Ikatan ion: serah-terima elektron, logam + nonlogam","Ikatan kovalen: pemakaian bersama elektron, antar-nonlogam"],
+     example:{ title:"Menentukan jenis ikatan pada MgO",
+       steps:["Magnesium (Mg) adalah logam golongan IIA, oksigen (O) nonlogam golongan VIA.","Mg melepas 2 elektron → Mg²⁺; O menerima 2 elektron → O²⁻.","Terjadi serah-terima elektron, jadi MgO berikatan ion."] },
+     quiz:[
+       { q:"Ikatan pada molekul air (H₂O) adalah…", opts:["Ikatan ion","Ikatan kovalen","Ikatan logam","Ikatan hidrogen antar atom"], a:1, ex:"H dan O sama-sama nonlogam yang memakai elektron bersama: ikatan kovalen." },
+       { q:"Pasangan unsur yang cenderung membentuk ikatan ion adalah…", opts:["H dan O","C dan H","Na dan Cl","O dan O"], a:2, ex:"Na (logam) melepas elektron dan Cl (nonlogam) menerimanya, membentuk NaCl yang ionik." } ] }
+  ]},
+{ id:"biologi", name:"Biologi", icon:"leaf", color:"#65a30d", soft:"#f0f8dd",
+  tag:"Sel, ekosistem, dan tubuh manusia — ilmu tentang kehidupan di sekitar kita.",
+  topics:[
+   { title:"Sel: Unit Terkecil Kehidupan", kelas:"Kelas X", menit:6,
+     body:["Sel adalah unit struktural dan fungsional terkecil makhluk hidup. Semua sel memiliki membran sel (mengatur keluar-masuk zat), sitoplasma, dan materi genetik. <b>Mitokondria</b> menghasilkan energi (ATP) lewat respirasi sel, sehingga dijuluki <i>the powerhouse of the cell</i>.",
+           "Sel tumbuhan berbeda dari sel hewan: ia memiliki <b>dinding sel</b> yang kaku dan <b>kloroplas</b> untuk fotosintesis, serta vakuola besar. Sel hewan tidak memiliki ketiganya, tetapi memiliki lisosom untuk pencernaan dalam sel."],
+     points:["Mitokondria: tempat respirasi penghasil energi (ATP)","Kloroplas (hanya tumbuhan): tempat fotosintesis","Membran sel mengatur zat yang keluar-masuk sel"],
+     example:{ title:"Kenapa daun berwarna hijau dan bisa “memasak”?",
+       steps:["Sel daun mengandung kloroplas berisi pigmen hijau klorofil.","Klorofil menangkap cahaya matahari.","Energi cahaya dipakai mengubah CO₂ dan air menjadi glukosa — itulah fotosintesis."] },
+     quiz:[
+       { q:"Organel yang berfungsi menghasilkan energi bagi sel adalah…", opts:["Ribosom","Mitokondria","Nukleus","Vakuola"], a:1, ex:"Mitokondria melakukan respirasi sel yang menghasilkan ATP, sumber energi sel." },
+       { q:"Organel yang hanya ditemukan pada sel tumbuhan adalah…", opts:["Membran sel","Mitokondria","Kloroplas","Sitoplasma"], a:2, ex:"Kloroplas hanya ada pada sel tumbuhan (dan alga), tempat berlangsungnya fotosintesis." } ] },
+   { title:"Ekosistem & Rantai Makanan", kelas:"Kelas X", menit:6,
+     body:["Ekosistem adalah kesatuan antara komunitas makhluk hidup (komponen <b>biotik</b>) dengan lingkungannya (komponen <b>abiotik</b> seperti cahaya, air, suhu, dan tanah) yang saling berinteraksi.",
+           "Dalam rantai makanan, <b>produsen</b> (tumbuhan hijau) membuat makanan sendiri, <b>konsumen</b> memakan organisme lain, dan <b>dekomposer</b> (bakteri dan jamur) menguraikan sisa makhluk hidup menjadi zat hara. Energi mengalir dari produsen ke konsumen, tetapi jumlahnya berkurang di setiap tingkat."],
+     points:["Biotik = makhluk hidup; abiotik = faktor tak hidup","Produsen → konsumen I → konsumen II → dekomposer","Dekomposer mengembalikan zat hara ke tanah"],
+     example:{ title:"Menyusun rantai makanan di sawah",
+       steps:["Padi berperan sebagai produsen.","Tikus memakan padi → konsumen I.","Ular memakan tikus → konsumen II; elang memakan ular → konsumen III.","Sisa organisme diuraikan bakteri dan jamur (dekomposer)."] },
+     quiz:[
+       { q:"Komponen abiotik dalam ekosistem adalah…", opts:["Tumbuhan dan hewan","Bakteri dan jamur","Cahaya matahari dan air","Produsen dan konsumen"], a:2, ex:"Abiotik adalah komponen tak hidup: cahaya, air, suhu, udara, dan tanah." },
+       { q:"Organisme yang menguraikan sisa makhluk hidup disebut…", opts:["Produsen","Konsumen","Dekomposer","Predator"], a:2, ex:"Dekomposer seperti bakteri dan jamur menguraikan sisa organisme menjadi zat hara." } ] },
+   { title:"Sistem Pencernaan Manusia", kelas:"Kelas XI", menit:7,
+     body:["Pencernaan mengolah makanan secara mekanik (dikunyah, diremas) dan kimiawi (oleh enzim). Perjalanannya: mulut → kerongkongan → lambung → usus halus → usus besar → anus. Di mulut, enzim <b>amilase (ptialin)</b> mulai memecah karbohidrat; di lambung, protein dipecah oleh pepsin dalam suasana asam.",
+           "Sebagian besar penyerapan zat gizi terjadi di <b>usus halus</b>, yang permukaannya diperluas oleh jonjot usus (vili). Sisa makanan masuk ke usus besar untuk penyerapan air, lalu dibuang sebagai feses."],
+     points:["Amilase di mulut memecah karbohidrat","Usus halus: tempat utama penyerapan zat gizi","Usus besar menyerap air dari sisa makanan"],
+     example:{ title:"Menelusuri sepotong nasi",
+       steps:["Di mulut, nasi dikunyah dan amilase mulai memecah zat tepungnya.","Di lambung, makanan diaduk menjadi bubur (kim).","Di usus halus, glukosa hasil pencernaan diserap vili masuk ke darah dan diedarkan ke seluruh tubuh."] },
+     quiz:[
+       { q:"Penyerapan zat gizi paling banyak terjadi di…", opts:["Lambung","Usus besar","Usus halus","Kerongkongan"], a:2, ex:"Usus halus memiliki vili yang memperluas permukaan penyerapan zat gizi." },
+       { q:"Enzim amilase yang terdapat dalam air liur berfungsi memecah…", opts:["Protein menjadi asam amino","Lemak menjadi gliserol","Karbohidrat menjadi gula sederhana","Vitamin menjadi energi"], a:2, ex:"Amilase (ptialin) memecah karbohidrat/amilum menjadi gula yang lebih sederhana." } ] }
+  ]},
+{ id:"sejarah", name:"Sejarah", icon:"landmark", color:"#b45309", soft:"#fdf0dc",
+  tag:"Dari kerajaan Nusantara sampai kemerdekaan — kisah perjalanan bangsa Indonesia.",
+  topics:[
+   { title:"Proklamasi Kemerdekaan", kelas:"Kelas XI", menit:6,
+     body:["Setelah Jepang menyerah kepada Sekutu pada Agustus 1945, golongan muda mendesak agar kemerdekaan segera diproklamasikan. Perbedaan pendapat ini memuncak pada <b>Peristiwa Rengasdengklok</b> (16 Agustus 1945), ketika Soekarno dan Hatta diamankan ke Rengasdengklok agar tidak terpengaruh Jepang.",
+           "Malam harinya, naskah proklamasi dirumuskan di rumah Laksamana Maeda. Konsepnya ditulis tangan oleh Soekarno, lalu diketik rapi oleh <b>Sayuti Melik</b>. Pada Jumat, 17 Agustus 1945 pukul 10.00 WIB, Soekarno membacakan teks proklamasi di Jalan Pegangsaan Timur No. 56, Jakarta."],
+     points:["Proklamasi dibacakan 17 Agustus 1945 oleh Soekarno","Naskah diketik oleh Sayuti Melik","Rengasdengklok: upaya menjauhkan Soekarno-Hatta dari pengaruh Jepang"],
+     example:{ title:"Mengurutkan peristiwa Agustus 1945",
+       steps:["14 Agustus 1945: Jepang menyerah kepada Sekutu (berita diterima lewat radio).","16 Agustus 1945: Peristiwa Rengasdengklok dan perumusan naskah pada malam harinya.","17 Agustus 1945: pembacaan teks proklamasi di Pegangsaan Timur No. 56."] },
+     quiz:[
+       { q:"Teks proklamasi kemerdekaan Indonesia diketik oleh…", opts:["Mohammad Hatta","Sayuti Melik","Ahmad Subardjo","Sukarni"], a:1, ex:"Konsep tulisan tangan Soekarno diketik rapi oleh Sayuti Melik." },
+       { q:"Tujuan golongan muda membawa Soekarno-Hatta ke Rengasdengklok adalah…", opts:["Menyembunyikan mereka dari Sekutu","Menjauhkan dari pengaruh Jepang agar proklamasi segera dilaksanakan","Menyiapkan sidang PPKI","Menghindari serangan udara"], a:1, ex:"Golongan muda ingin proklamasi dilakukan atas kekuatan bangsa sendiri, bebas dari pengaruh Jepang." } ] },
+   { title:"Kerajaan Hindu-Buddha", kelas:"Kelas X", menit:7,
+     body:["Kerajaan Hindu tertua di Nusantara adalah <b>Kutai</b> di Kalimantan Timur (sekitar abad ke-4/5 M), dibuktikan oleh prasasti Yupa — tiang batu bertulis huruf Pallawa berbahasa Sanskerta yang menceritakan Raja Mulawarman.",
+           "Berabad-abad kemudian berdiri kerajaan besar seperti Sriwijaya (maritim, Buddha) di Sumatra dan <b>Majapahit</b> di Jawa Timur. Pada masa Hayam Wuruk dan patih <b>Gajah Mada</b>, Majapahit mencapai puncak kejayaan; Gajah Mada terkenal dengan <b>Sumpah Palapa</b> — tekad menyatukan Nusantara."],
+     points:["Kutai: kerajaan Hindu tertua, bukti prasasti Yupa","Sriwijaya: kerajaan maritim bercorak Buddha","Majapahit: Hayam Wuruk & Gajah Mada dengan Sumpah Palapa"],
+     example:{ title:"Apa isi Sumpah Palapa?",
+       steps:["Gajah Mada bersumpah tidak akan menikmati kesenangan (palapa) sebelum menaklukkan Nusantara.","Sumpah ini mendorong ekspansi Majapahit ke berbagai wilayah kepulauan.","Bagi Indonesia modern, sumpah ini dikenang sebagai simbol tekad persatuan wilayah Nusantara."] },
+     quiz:[
+       { q:"Kerajaan Hindu tertua di Indonesia adalah…", opts:["Majapahit","Tarumanegara","Kutai","Sriwijaya"], a:2, ex:"Kutai di Kalimantan Timur (abad ke-4/5 M) dibuktikan lewat prasasti Yupa." },
+       { q:"Sumpah Palapa diucapkan oleh…", opts:["Hayam Wuruk","Gajah Mada","Mulawarman","Kertanegara"], a:1, ex:"Patih Gajah Mada mengucapkan Sumpah Palapa pada masa Majapahit." } ] },
+   { title:"Pergerakan Nasional", kelas:"Kelas XI", menit:6,
+     body:["Kedatangan bangsa Eropa dimulai dari Portugis, lalu Belanda membentuk kongsi dagang <b>VOC pada tahun 1602</b>. Penjajahan yang panjang menimbulkan penderitaan, tetapi juga menyadarkan bangsa Indonesia akan pentingnya persatuan dan pendidikan.",
+           "Kebangkitan nasional ditandai berdirinya <b>Budi Utomo pada 20 Mei 1908</b> oleh dr. Wahidin Sudirohusodo dan para pelajar STOVIA — tanggal ini diperingati sebagai Hari Kebangkitan Nasional. Setelahnya bermunculan organisasi seperti Sarekat Islam, Indische Partij, dan Muhammadiyah, hingga puncaknya pada <b>Sumpah Pemuda, 28 Oktober 1928</b>."],
+     points:["VOC berdiri tahun 1602 sebagai kongsi dagang Belanda","Budi Utomo (1908): awal kebangkitan nasional","Sumpah Pemuda 1928: satu tanah air, satu bangsa, satu bahasa"],
+     example:{ title:"Kenapa 20 Mei diperingati setiap tahun?",
+       steps:["Pada 20 Mei 1908, Budi Utomo didirikan di Jakarta.","Organisasi ini menjadi pelopor gerakan nasional yang terorganisir dan modern.","Karena itu tanggal berdirinya diperingati sebagai Hari Kebangkitan Nasional."] },
+     quiz:[
+       { q:"Organisasi yang menandai awal kebangkitan nasional Indonesia adalah…", opts:["Sarekat Islam","Budi Utomo","Indische Partij","PNI"], a:1, ex:"Budi Utomo berdiri 20 Mei 1908 dan dianggap pelopor pergerakan nasional." },
+       { q:"VOC didirikan pada tahun…", opts:["1596","1602","1619","1800"], a:1, ex:"VOC (Vereenigde Oostindische Compagnie) didirikan Belanda pada tahun 1602." } ] }
+  ]},
+{ id:"geografi", name:"Geografi", icon:"pin", color:"#0284c7", soft:"#e1f2fc",
+  tag:"Bumi, peta, dan cuaca — membaca ruang tempat kita hidup.",
+  topics:[
+   { title:"Litosfer & Tektonisme", kelas:"Kelas X", menit:6,
+     body:["Litosfer adalah lapisan batuan terluar bumi yang terpecah menjadi <b>lempeng-lempeng tektonik</b> yang bergerak perlahan di atas astenosfer. Pergerakan lempeng — saling mendekat, menjauh, atau bergeser — menyebabkan gempa bumi, lipatan, patahan, dan pembentukan pegunungan.",
+           "Indonesia terletak di pertemuan tiga lempeng besar (Eurasia, Indo-Australia, dan Pasifik) dan dilalui <b>Cincin Api Pasifik</b>, sehingga kaya gunung api sekaligus rawan gempa. Sisi baiknya: tanah vulkanik yang subur untuk pertanian."],
+     points:["Lempeng tektonik bergerak: mendekat, menjauh, bergeser","Indonesia: pertemuan 3 lempeng + Cincin Api Pasifik","Dampak: gempa & gunung api, tetapi tanah vulkanik subur"],
+     example:{ title:"Mengapa Jawa banyak gunung api?",
+       steps:["Di selatan Jawa, lempeng Indo-Australia menunjam ke bawah lempeng Eurasia (subduksi).","Gesekan dan pelelehan batuan membentuk kantong magma.","Magma yang naik ke permukaan membentuk deretan gunung api di sepanjang Jawa."] },
+     quiz:[
+       { q:"Penyebab utama gempa tektonik adalah…", opts:["Letusan gunung api","Pergerakan lempeng bumi","Gelombang laut","Perubahan cuaca"], a:1, ex:"Gempa tektonik terjadi karena pelepasan energi dari pergerakan/gesekan lempeng." },
+       { q:"Indonesia rawan gempa dan letusan gunung api karena…", opts:["Berada di khatulistiwa","Dikelilingi samudra","Berada di pertemuan lempeng dan Cincin Api Pasifik","Tanahnya vulkanik"], a:2, ex:"Posisi Indonesia di pertemuan tiga lempeng dan jalur Cincin Api Pasifik membuatnya aktif secara geologis." } ] },
+   { title:"Atmosfer, Cuaca & Iklim", kelas:"Kelas X", menit:6,
+     body:["Atmosfer adalah lapisan udara yang menyelimuti bumi. Lapisan terbawahnya, <b>troposfer</b> (0–10 km), adalah tempat terjadinya semua fenomena cuaca: awan, hujan, dan angin. Di atasnya ada stratosfer (berisi lapisan ozon), mesosfer, termosfer, dan eksosfer.",
+           "<b>Cuaca</b> adalah keadaan udara pada waktu singkat dan wilayah sempit (misalnya hujan sore ini), sedangkan <b>iklim</b> adalah pola cuaca rata-rata dalam waktu lama (puluhan tahun) di wilayah luas. Indonesia beriklim tropis dengan dua musim: hujan dan kemarau, dipengaruhi angin muson."],
+     points:["Troposfer: lapisan tempat cuaca terjadi","Cuaca: singkat & sempit; iklim: lama & luas","Indonesia beriklim tropis, dipengaruhi angin muson"],
+     example:{ title:"Cuaca atau iklim?",
+       steps:["“Besok siang Jakarta diperkirakan hujan petir.” → cuaca, karena jangka pendek.","“Sumatra beriklim tropis dengan curah hujan tinggi sepanjang tahun.” → iklim, karena pola jangka panjang."] },
+     quiz:[
+       { q:"Fenomena cuaca seperti hujan dan awan terjadi pada lapisan…", opts:["Stratosfer","Mesosfer","Troposfer","Eksosfer"], a:2, ex:"Troposfer adalah lapisan terbawah tempat hampir semua fenomena cuaca berlangsung." },
+       { q:"Perbedaan cuaca dan iklim terletak pada…", opts:["Suhu udaranya","Jangka waktu dan luas wilayahnya","Alat pengukurnya","Ketinggian tempatnya"], a:1, ex:"Cuaca bersifat sesaat dan lokal; iklim adalah pola jangka panjang di wilayah luas." } ] },
+   { title:"Peta & Skala", kelas:"Kelas X", menit:6,
+     body:["Peta adalah gambaran permukaan bumi pada bidang datar dengan skala tertentu. Komponen pentingnya antara lain judul, <b>skala</b>, legenda (penjelasan simbol), orientasi arah, dan sumber data.",
+           "<b>Skala</b> adalah perbandingan jarak di peta dengan jarak sebenarnya. Skala 1 : 100.000 berarti 1 cm di peta sama dengan 100.000 cm (1 km) di lapangan. Makin kecil penyebut skala, makin besar dan rinci wilayah yang digambarkan."],
+     points:["Legenda menjelaskan arti simbol pada peta","Skala = jarak di peta ÷ jarak sebenarnya","1 : 100.000 → 1 cm di peta = 1 km di lapangan"],
+     example:{ title:"Menghitung jarak sebenarnya",
+       steps:["Skala peta 1 : 250.000, jarak dua kota di peta 4 cm.","Jarak sebenarnya = 4 × 250.000 = 1.000.000 cm.","Ubah ke kilometer: 1.000.000 cm = 10 km."] },
+     quiz:[
+       { q:"Pada peta berskala 1 : 50.000, jarak 2 cm di peta sama dengan…", opts:["100 m","500 m","1 km","10 km"], a:2, ex:"2 × 50.000 cm = 100.000 cm = 1 km." },
+       { q:"Komponen peta yang menjelaskan arti simbol-simbol adalah…", opts:["Skala","Legenda","Inset","Orientasi"], a:1, ex:"Legenda memuat keterangan arti setiap simbol yang digunakan pada peta." } ] }
+  ]},
+{ id:"ekonomi", name:"Ekonomi", icon:"chart", color:"#ea580c", soft:"#fdeee2",
+  tag:"Permintaan, pasar, dan uang — cara masyarakat memenuhi kebutuhannya.",
+  topics:[
+   { title:"Permintaan & Penawaran", kelas:"Kelas X", menit:6,
+     body:["<b>Hukum permintaan</b>: jika harga naik, jumlah barang yang diminta cenderung turun; jika harga turun, permintaan naik — dengan asumsi faktor lain tetap (<i>ceteris paribus</i>). Kurva permintaan pun menurun dari kiri atas ke kanan bawah.",
+           "Sebaliknya, <b>hukum penawaran</b>: harga naik membuat produsen bersedia menawarkan lebih banyak barang. Titik pertemuan kurva permintaan dan penawaran disebut <b>harga keseimbangan</b> — harga yang disepakati pasar."],
+     points:["Permintaan: harga naik → jumlah diminta turun","Penawaran: harga naik → jumlah ditawarkan naik","Titik temu keduanya = harga keseimbangan"],
+     example:{ title:"Menganalisis harga cabai",
+       steps:["Panen gagal membuat pasokan cabai berkurang (kurva penawaran bergeser ke kiri).","Permintaan tetap, barang lebih langka.","Harga keseimbangan naik — inilah sebabnya harga cabai melonjak saat pasokan seret."] },
+     quiz:[
+       { q:"Menurut hukum permintaan, jika harga barang naik maka…", opts:["Permintaan ikut naik","Permintaan cenderung turun","Penawaran turun","Harga keseimbangan hilang"], a:1, ex:"Harga dan jumlah yang diminta berbanding terbalik (ceteris paribus)." },
+       { q:"Harga yang terbentuk dari pertemuan kurva permintaan dan penawaran disebut…", opts:["Harga pokok","Harga maksimum","Harga keseimbangan","Harga subsidi"], a:2, ex:"Titik temu kedua kurva adalah harga keseimbangan pasar." } ] },
+   { title:"Inflasi", kelas:"Kelas XI", menit:6,
+     body:["Inflasi adalah kenaikan harga barang dan jasa secara <b>umum dan terus-menerus</b> dalam periode tertentu. Akibatnya, daya beli uang menurun: uang Rp50.000 tahun ini membeli lebih sedikit dibanding beberapa tahun lalu. Kebalikan inflasi adalah deflasi.",
+           "Penyebabnya antara lain permintaan yang melebihi pasokan, kenaikan biaya produksi, dan jumlah uang beredar yang berlebihan. <b>Bank Indonesia</b> sebagai bank sentral menjaga kestabilan nilai rupiah, salah satunya lewat kebijakan suku bunga acuan."],
+     points:["Inflasi: harga umum naik terus-menerus, daya beli turun","Penyebab: tarikan permintaan, dorongan biaya, uang beredar","Bank Indonesia menjaga stabilitas rupiah & inflasi"],
+     example:{ title:"Menghitung laju inflasi sederhana",
+       steps:["Harga sekeranjang kebutuhan tahun lalu Rp100.000, tahun ini Rp106.000.","Kenaikan = 6.000 ÷ 100.000 × 100% = 6%.","Artinya laju inflasi tahun tersebut sebesar 6%."] },
+     quiz:[
+       { q:"Kebalikan dari inflasi adalah…", opts:["Devaluasi","Deflasi","Resesi","Stagflasi"], a:1, ex:"Deflasi adalah penurunan harga-harga secara umum dan terus-menerus." },
+       { q:"Lembaga yang bertugas menjaga kestabilan nilai rupiah adalah…", opts:["Kementerian Keuangan","OJK","Bank Indonesia","BPS"], a:2, ex:"Bank Indonesia adalah bank sentral yang menjaga stabilitas nilai rupiah." } ] },
+   { title:"Pelaku Ekonomi", kelas:"Kelas X", menit:5,
+     body:["Ada empat pelaku ekonomi: <b>rumah tangga konsumen (RTK)</b> yang memakai barang/jasa dan menyediakan faktor produksi (tenaga kerja, tanah), <b>rumah tangga produsen (RTP/perusahaan)</b> yang menghasilkan barang/jasa, <b>pemerintah</b> yang mengatur dan menyediakan layanan publik, serta <b>masyarakat luar negeri</b> lewat ekspor-impor.",
+           "Dalam diagram arus lingkaran (<i>circular flow</i>), RTK menyerahkan faktor produksi ke perusahaan dan menerima upah/sewa; uang itu dibelanjakan kembali untuk membeli barang dari perusahaan. Begitulah roda ekonomi berputar."],
+     points:["Empat pelaku: RTK, RTP, pemerintah, luar negeri","RTK menyediakan faktor produksi, menerima balas jasa","RTP menghasilkan barang/jasa dan membayar faktor produksi"],
+     example:{ title:"Menelusuri arus uang seorang guru",
+       steps:["Bu Sari (RTK) menyediakan jasa mengajar ke sekolah (RTP/lembaga).","Ia menerima gaji sebagai balas jasa faktor produksi.","Gaji itu dibelanjakan di pasar untuk membeli kebutuhan dari para produsen — arus uang berputar."] },
+     quiz:[
+       { q:"Pihak yang menyediakan faktor produksi seperti tenaga kerja adalah…", opts:["Rumah tangga produsen","Rumah tangga konsumen","Pemerintah","Bank"], a:1, ex:"Rumah tangga konsumen menyediakan faktor produksi dan menerima balas jasa berupa upah/sewa." },
+       { q:"Kegiatan ekspor-impor melibatkan pelaku ekonomi…", opts:["Rumah tangga konsumen","Pemerintah daerah","Masyarakat luar negeri","Koperasi"], a:2, ex:"Ekspor-impor adalah hubungan ekonomi dengan masyarakat luar negeri." } ] }
+  ]},
+{ id:"sosiologi", name:"Sosiologi", icon:"people", color:"#db2777", soft:"#fde7f1",
+  tag:"Interaksi, kelompok, dan konflik — memahami masyarakat tempat kita hidup.",
+  topics:[
+   { title:"Interaksi Sosial", kelas:"Kelas X", menit:6,
+     body:["Interaksi sosial adalah hubungan timbal balik antara individu dengan individu, individu dengan kelompok, atau antar-kelompok. Syaratnya dua: ada <b>kontak sosial</b> (bisa langsung atau lewat media) dan <b>komunikasi</b> (saling memahami pesan).",
+           "Faktor pendorong interaksi antara lain <b>imitasi</b> (meniru), <b>identifikasi</b> (menyamakan diri dengan idola), <b>sugesti</b> (menerima pengaruh tanpa berpikir kritis), <b>simpati</b> (tertarik dan ingin memahami), dan <b>empati</b> (ikut merasakan perasaan orang lain)."],
+     points:["Syarat interaksi: kontak sosial + komunikasi","Imitasi = meniru; empati = ikut merasakan","Interaksi adalah kunci terbentuknya kehidupan sosial"],
+     example:{ title:"Imitasi atau empati?",
+       steps:["Raka mulai memakai gaya berpakaian seperti kakak kelas yang dikaguminya → imitasi.","Dina ikut menangis mendengar temannya bercerita tentang kesedihannya → empati, karena ia ikut merasakan."] },
+     quiz:[
+       { q:"Syarat terjadinya interaksi sosial adalah…", opts:["Kontak dan komunikasi","Persaingan dan konflik","Status dan peran","Norma dan nilai"], a:0, ex:"Interaksi sosial mensyaratkan adanya kontak sosial dan komunikasi." },
+       { q:"Tindakan meniru gaya berpakaian idola disebut…", opts:["Sugesti","Identifikasi","Imitasi","Empati"], a:2, ex:"Imitasi adalah proses meniru perilaku atau penampilan orang lain." } ] },
+   { title:"Kelompok Sosial", kelas:"Kelas X", menit:6,
+     body:["Kelompok sosial adalah kumpulan orang yang memiliki kesadaran bersama, berinteraksi, dan terikat aturan. Kelompok <b>primer</b> hubungannya akrab dan personal — contohnya keluarga dan sahabat dekat. Kelompok <b>sekunder</b> hubungannya formal dan berorientasi tujuan — contohnya perusahaan atau organisasi sekolah.",
+           "Ada pula <i>in-group</i> (kelompok “kami”, tempat seseorang merasa menjadi bagian) dan <i>out-group</i> (kelompok “mereka”). Dalam masyarakat tradisional dikenal <i>gemeinschaft</i> (paguyuban, ikatan batin kuat) dan di masyarakat modern <i>gesellschaft</i> (patembayan, ikatan berdasarkan kepentingan)."],
+     points:["Primer: akrab & personal (keluarga); sekunder: formal & bertujuan","In-group = “kami”; out-group = “mereka”","Gemeinschaft (paguyuban) vs gesellschaft (patembayan)"],
+     example:{ title:"Mengklasifikasikan kelompok",
+       steps:["Keluarga inti Dita → kelompok primer, hubungan akrab dan tatap muka.","OSIS di sekolah Dita → kelompok sekunder, ada struktur dan tujuan resmi.","Dita merasa OSIS adalah “kelompoknya” → in-group baginya."] },
+     quiz:[
+       { q:"Contoh kelompok sosial primer adalah…", opts:["Perusahaan","Keluarga","Partai politik","Kelas di sekolah besar"], a:1, ex:"Keluarga adalah kelompok primer: hubungannya akrab, personal, dan berlangsung lama." },
+       { q:"Kelompok yang dianggap sebagai “kelompok mereka” disebut…", opts:["In-group","Out-group","Kelompok primer","Paguyuban"], a:1, ex:"Out-group adalah kelompok di luar kelompoknya sendiri, sering disebut kelompok “mereka”." } ] },
+   { title:"Konflik & Integrasi Sosial", kelas:"Kelas XI", menit:6,
+     body:["Konflik sosial muncul karena perbedaan kepentingan, nilai, atau tujuan. Konflik tidak selalu buruk — jika dikelola, ia bisa mendorong perubahan positif. Penyelesaian konflik melalui penyesuaian diri disebut <b>akomodasi</b>.",
+           "Bentuk akomodasi antara lain <b>mediasi</b> (pihak ketiga hanya menengahi, tidak berhak memutuskan) dan <b>arbitrase</b> (pihak ketiga berhak memberi keputusan yang mengikat). Setelah konflik reda, masyarakat membangun kembali kesatuan lewat <b>integrasi sosial</b>."],
+     points:["Konflik lahir dari perbedaan kepentingan/nilai","Mediasi: penengah tanpa hak memutuskan","Arbitrase: pihak ketiga berhak memutuskan"],
+     example:{ title:"Memilih cara menyelesaikan sengketa",
+       steps:["Dua RT berselisih soal batas lahan dan sepakat meminta lurah memutuskan → arbitrase, karena lurah diberi hak memutuskan.","Jika lurah hanya mempertemukan dan membiarkan warga berunding sendiri → itu mediasi."] },
+     quiz:[
+       { q:"Penyelesaian konflik dengan pihak ketiga yang berhak memberi keputusan disebut…", opts:["Mediasi","Arbitrase","Kompromi","Toleransi"], a:1, ex:"Dalam arbitrase, pihak ketiga (arbiter) berwenang memutuskan penyelesaian yang mengikat." },
+       { q:"Proses penyesuaian untuk meredakan konflik disebut…", opts:["Asimilasi","Akomodasi","Disintegrasi","Mobilitas"], a:1, ex:"Akomodasi adalah usaha penyesuaian pihak yang berkonflik untuk meredakan pertentangan." } ] }
+  ]},
+{ id:"ppkn", name:"PPKn", icon:"shield", color:"#b91c1c", soft:"#fdeaea",
+  tag:"Pancasila, UUD 1945, dan kewarganegaraan — jadi warga negara yang paham haknya.",
+  topics:[
+   { title:"Pancasila", kelas:"Kelas X", menit:6,
+     body:["Pancasila adalah dasar negara Indonesia, terdiri atas lima sila: Ketuhanan Yang Maha Esa; Kemanusiaan yang Adil dan Beradab; Persatuan Indonesia; Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan; dan Keadilan Sosial bagi Seluruh Rakyat Indonesia.",
+           "Rumusan Pancasila dibahas dalam sidang <b>BPUPKI</b> (1945) — antara lain lewat pidato Soekarno pada 1 Juni 1945 — dan disahkan oleh <b>PPKI pada 18 Agustus 1945</b> sebagai bagian dari Pembukaan UUD 1945. Pancasila berfungsi sebagai pandangan hidup dan sumber dari segala sumber hukum."],
+     points:["Lima sila tercantum dalam Pembukaan UUD 1945 alinea ke-4","Dirumuskan BPUPKI, disahkan PPKI 18 Agustus 1945","Berfungsi sebagai dasar negara & pandangan hidup bangsa"],
+     example:{ title:"Menghubungkan sila dengan perilaku",
+       steps:["Bergotong royong membersihkan lingkungan → mengamalkan sila ke-3 (persatuan) dan ke-5 (keadilan sosial).","Bermusyawarah menentukan ketua kelas → sila ke-4.","Menghormati teman yang berbeda agama saat beribadah → sila ke-1 dan ke-2."] },
+     quiz:[
+       { q:"Sila kedua Pancasila berbunyi…", opts:["Persatuan Indonesia","Kemanusiaan yang Adil dan Beradab","Ketuhanan Yang Maha Esa","Keadilan Sosial bagi Seluruh Rakyat Indonesia"], a:1, ex:"Sila ke-2 adalah “Kemanusiaan yang Adil dan Beradab”." },
+       { q:"Pancasila disahkan sebagai dasar negara pada tanggal…", opts:["1 Juni 1945","17 Agustus 1945","18 Agustus 1945","28 Oktober 1928"], a:2, ex:"PPKI mengesahkan Pancasila bersama UUD 1945 pada 18 Agustus 1945." } ] },
+   { title:"UUD 1945 & Lembaga Negara", kelas:"Kelas X", menit:7,
+     body:["UUD 1945 adalah konstitusi tertulis Indonesia. Setelah amandemen, kekuasaan negara dijalankan lembaga-lembaga yang saling mengawasi (<i>checks and balances</i>): <b>MPR, DPR, DPD</b> (legislatif), <b>Presiden</b> (eksekutif), serta <b>MA dan MK</b> (yudikatif), ditambah BPK yang memeriksa keuangan negara.",
+           "DPR memegang kekuasaan membentuk undang-undang bersama Presiden, serta fungsi anggaran dan pengawasan. Mahkamah Konstitusi berwenang menguji undang-undang terhadap UUD 1945 dan memutus sengketa kewenangan lembaga negara."],
+     points:["Legislatif: MPR, DPR, DPD; Eksekutif: Presiden","Yudikatif: Mahkamah Agung & Mahkamah Konstitusi","MK menguji UU terhadap UUD 1945"],
+     example:{ title:"Siapa berwenang apa?",
+       steps:["Ada warga menilai sebuah undang-undang bertentangan dengan UUD 1945.","Permohonan pengujian undang-undang diajukan ke Mahkamah Konstitusi.","Jika MK mengabulkan, pasal yang bertentangan dinyatakan tidak mempunyai kekuatan hukum mengikat."] },
+     quiz:[
+       { q:"Lembaga yang berwenang menguji undang-undang terhadap UUD 1945 adalah…", opts:["Mahkamah Agung","Mahkamah Konstitusi","DPR","Komisi Yudisial"], a:1, ex:"Pengujian undang-undang (judicial review) terhadap UUD 1945 adalah kewenangan MK." },
+       { q:"Fungsi utama DPR adalah…", opts:["Mengadili perkara pidana","Melaksanakan pemerintahan harian","Legislasi, anggaran, dan pengawasan","Memeriksa keuangan negara"], a:2, ex:"DPR memiliki tiga fungsi: legislasi, anggaran, dan pengawasan." } ] },
+   { title:"Hak & Kewajiban Warga Negara", kelas:"Kelas XI", menit:6,
+     body:["Hak dan kewajiban warga negara diatur dalam UUD 1945 Pasal 27–34. Pasal 27 menegaskan kedudukan yang sama di hadapan hukum dan kewajiban menjunjung hukum serta ikut serta dalam upaya pembelaan negara. Pasal 31 menjamin hak setiap warga negara mendapat pendidikan, dan mewajibkan mengikuti pendidikan dasar.",
+           "Hak asasi manusia diatur khusus dalam Pasal 28A–28J, termasuk hak hidup, hak berpendapat, dan hak beragama. Ingat: hak seseorang dibatasi oleh hak orang lain — kebebasan berpendapat, misalnya, wajib dijalankan dengan menghormati norma dan hukum."],
+     points:["Pasal 27: persamaan di hadapan hukum & bela negara","Pasal 31: hak atas pendidikan","Pasal 28A–28J: hak asasi manusia"],
+     example:{ title:"Hak sekaligus kewajiban",
+       steps:["Sinta berhak bersekolah (hak atas pendidikan, Pasal 31 ayat 1).","Ia juga wajib mengikuti pendidikan dasar dan menaati tata tertib (kewajiban).","Saat berpendapat di media sosial, hak Sinta dibatasi kewajiban menghormati hak orang lain (Pasal 28J)."] },
+     quiz:[
+       { q:"Hak warga negara untuk mendapatkan pendidikan diatur dalam Pasal…", opts:["Pasal 27","Pasal 28","Pasal 31","Pasal 34"], a:2, ex:"Pasal 31 UUD 1945 menjamin hak setiap warga negara mendapat pendidikan." },
+       { q:"Upaya pembelaan negara oleh warga negara diatur dalam UUD 1945 Pasal…", opts:["Pasal 27 ayat (3)","Pasal 29 ayat (2)","Pasal 33 ayat (1)","Pasal 34 ayat (1)"], a:0, ex:"Pasal 27 ayat (3) menyatakan setiap warga negara berhak dan wajib ikut serta dalam upaya pembelaan negara." } ] }
+  ]},
+{ id:"informatika", name:"Informatika", icon:"code", color:"#4f46e5", soft:"#e9eafd",
+  tag:"Berpikir komputasional, algoritma, dan jaringan — bekal wajib era digital.",
+  topics:[
+   { title:"Berpikir Komputasional", kelas:"Kelas X", menit:6,
+     body:["Berpikir komputasional (<i>computational thinking</i>) adalah cara menyelesaikan masalah secara sistematis seperti ilmuwan komputer. Empat pilarnya: <b>dekomposisi</b> (memecah masalah besar menjadi bagian kecil), <b>pengenalan pola</b> (mencari kesamaan), <b>abstraksi</b> (fokus pada hal penting, mengabaikan detail tak relevan), dan <b>algoritma</b> (menyusun langkah penyelesaian).",
+           "Keempatnya berguna jauh di luar pemrograman: merencanakan acara kelas, menyusun jadwal belajar, sampai mengurai soal cerita matematika — semua dimulai dengan memecah masalah dan mencari polanya."],
+     points:["Dekomposisi: pecah masalah jadi bagian kecil","Abstraksi: ambil inti penting, abaikan detail lain","Algoritma: langkah-langkah terurut untuk menyelesaikan masalah"],
+     example:{ title:"Dekomposisi: menyiapkan pentas kelas",
+       steps:["Masalah besar: “pentas seni kelas” terasa rumit.","Pecah menjadi: memilih naskah, membagi peran, latihan, menyiapkan properti, dan promosi.","Setiap bagian kecil kini mudah dikerjakan dan dibagi ke anggota tim — itulah dekomposisi."] },
+     quiz:[
+       { q:"Memecah masalah besar menjadi bagian-bagian kecil disebut…", opts:["Abstraksi","Pengenalan pola","Dekomposisi","Kompilasi"], a:2, ex:"Dekomposisi adalah memecah masalah kompleks menjadi sub-masalah yang lebih mudah ditangani." },
+       { q:"Urutan langkah logis untuk menyelesaikan masalah disebut…", opts:["Variabel","Algoritma","Sintaks","Debugging"], a:1, ex:"Algoritma adalah rangkaian langkah terurut dan logis untuk menyelesaikan masalah." } ] },
+   { title:"Algoritma & Pemrograman Dasar", kelas:"Kelas X", menit:7,
+     body:["Algoritma bisa ditulis sebagai <b>diagram alir (flowchart)</b> atau <b>pseudocode</b> (tulisan mirip kode, bebas bahasa). Simbol flowchart yang penting: oval (mulai/selesai), persegi panjang (proses), jajar genjang (input/output), dan <b>belah ketupat (keputusan)</b>.",
+           "Dalam program, data disimpan dalam <b>variabel</b>, dan alur bisa bercabang dengan percabangan <code>if–else</code>: jika syarat terpenuhi jalankan satu blok, jika tidak jalankan blok lain. Perulangan (<code>for</code>/<code>while</code>) dipakai untuk mengerjakan tugas berulang tanpa menulis ulang kode."],
+     points:["Belah ketupat pada flowchart = simbol keputusan","Variabel menyimpan data yang bisa berubah","if–else untuk percabangan; loop untuk pengulangan"],
+     example:{ title:"Pseudocode menghitung luas persegi panjang",
+       steps:["MULAI","INPUT panjang, lebar","luas ← panjang × lebar","TAMPILKAN luas","SELESAI — dengan panjang 8 dan lebar 5, hasilnya 40."] },
+     quiz:[
+       { q:"Simbol flowchart untuk keputusan (pilihan ya/tidak) berbentuk…", opts:["Oval","Persegi panjang","Belah ketupat","Jajar genjang"], a:2, ex:"Belah ketupat adalah simbol keputusan dengan dua keluaran: ya dan tidak." },
+       { q:"Struktur yang dipakai untuk memilih aksi berdasarkan kondisi adalah…", opts:["Perulangan for","Percabangan if–else","Variabel","Fungsi print"], a:1, ex:"Percabangan if–else menjalankan blok berbeda tergantung terpenuhi tidaknya kondisi." } ] },
+   { title:"Jaringan Komputer & Internet", kelas:"Kelas XI", menit:6,
+     body:["Jaringan komputer menghubungkan perangkat agar bisa berbagi data dan sumber daya. Berdasarkan jangkauannya ada <b>LAN</b> (lokal, misalnya lab sekolah), MAN (satu kota), dan <b>WAN</b> (antarnegara — internet adalah WAN terbesar). Setiap perangkat di jaringan memiliki alamat unik bernama <b>alamat IP</b>.",
+           "Internet adalah jaringan globalnya; <i>web</i> (WWW) hanyalah salah satu layanan yang berjalan di atasnya, diakses lewat browser menggunakan protokol HTTP/HTTPS. Data di internet dikirim dalam paket-paket kecil mengikuti aturan protokol TCP/IP."],
+     points:["LAN = jaringan lokal; WAN = jaringan luas (internet)","Setiap perangkat punya alamat IP unik","Internet ≠ web: web adalah layanan di atas internet"],
+     example:{ title:"Perjalanan membuka sebuah situs",
+       steps:["Kamu mengetik alamat situs di browser.","Browser meminta alamat IP server situs itu lewat DNS.","Data halaman dikirim sebagai paket lewat jaringan, dirakit kembali, dan ditampilkan sebagai halaman web."] },
+     quiz:[
+       { q:"Jaringan komputer yang mencakup area lokal seperti sekolah disebut…", opts:["WAN","MAN","LAN","Internet"], a:2, ex:"LAN (Local Area Network) mencakup area terbatas seperti gedung atau sekolah." },
+       { q:"Alamat unik yang dimiliki setiap perangkat dalam jaringan disebut…", opts:["Alamat MAC pabrik","Alamat IP","Nama domain","URL"], a:1, ex:"Alamat IP adalah identitas logis unik perangkat dalam jaringan TCP/IP." } ] }
+  ]}
+];
+
+/* ================= STATE & HELPERS ================= */
+var doneTopics = {}; // "subjIdx-topicIdx" -> true (in-memory only)
+var current = { s: 0, t: 0 };
+var LETTERS = ["A","B","C","D"];
+
+function iconSVG(subj, size){
+  return ICONS[subj.icon].split("ICONCOLOR").join(subj.color);
+}
+function esc(s){ return s; } // content is authored HTML on purpose
+function totalDone(){ return Object.keys(doneTopics).length; }
+function subjIndex(id){ for (var i=0;i<SUBJECTS.length;i++) if (SUBJECTS[i].id===id) return i; return -1; }
+
+function updateProgress(){
+  var n = totalDone();
+  document.getElementById("statDone").textContent = n;
+  document.getElementById("progressPill").textContent = n + " dari 36 topik selesai";
+}
+
+/* ================= RAIL ================= */
+function renderRail(){
+  var rail = document.getElementById("rail");
+  SUBJECTS.forEach(function(s, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "rail-item"; b.textContent = s.name;
+    b.setAttribute("data-subj", i);
+    b.addEventListener("click", function(){ openLesson(i, 0); });
+    rail.appendChild(b);
+  });
+  document.getElementById("railHome").addEventListener("click", showHome);
+}
+function markRail(){
+  var items = document.querySelectorAll(".rail-item");
+  items.forEach(function(el){
+    var idx = +el.getAttribute("data-subj");
+    var inLesson = document.getElementById("lessonView").style.display === "block";
+    el.classList.toggle("active", inLesson && idx === current.s);
+  });
+}
+
+/* ================= HOME: SUBJECT GRID ================= */
+function renderSubjects(filter){
+  var grid = document.getElementById("subjectGrid");
+  grid.innerHTML = "";
+  var f = (filter || "").trim().toLowerCase();
+  var shown = 0;
+  SUBJECTS.forEach(function(s, i){
+    var topicTitles = s.topics.map(function(t){ return t.title; }).join(" ").toLowerCase();
+    if (f && s.name.toLowerCase().indexOf(f) === -1 && topicTitles.indexOf(f) === -1) return;
+    shown++;
+    var done = s.topics.filter(function(_, ti){ return doneTopics[i + "-" + ti]; }).length;
+    var card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="icon" style="background:' + s.soft + '">' + iconSVG(s) + '</div>' +
+      '<h3>' + s.name + '</h3>' +
+      '<p>' + s.tag + '</p>' +
+      '<div class="meta">3 topik · 6 soal latihan' + (done ? ' · ' + done + ' selesai' : '') + '</div>';
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn"; btn.textContent = done === 3 ? "Ulangi pelajaran" : "Mulai belajar";
+    btn.addEventListener("click", function(){ openLesson(i, 0); });
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+  if (!shown){
+    var empty = document.createElement("div");
+    empty.className = "no-result";
+    empty.textContent = "Tidak ada pelajaran yang cocok dengan “" + filter + "”. Coba kata kunci lain, misalnya “atom”, “peta”, atau “pancasila”.";
+    grid.appendChild(empty);
+  }
+}
+
+/* ================= HOME: POPULAR TOPICS ================= */
+var POPULAR = [ ["fisika",1], ["matematika",1], ["kimia",0], ["ppkn",0], ["informatika",1], ["bindonesia",1] ];
+function renderPopular(){
+  var list = document.getElementById("popularList");
+  list.innerHTML = "";
+  POPULAR.forEach(function(pair){
+    var si = subjIndex(pair[0]), ti = pair[1];
+    var s = SUBJECTS[si], t = s.topics[ti];
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "topic-card" + (doneTopics[si + "-" + ti] ? " is-done" : "");
+    b.innerHTML =
+      '<span class="ticon" style="background:' + s.soft + '">' + iconSVG(s) + '</span>' +
+      '<span><b>' + t.title + '</b><small>' + s.name + ' · ' + t.kelas + ' · ±' + t.menit + ' menit</small></span>' +
+      '<span class="done-badge">Selesai ✓</span>';
+    b.addEventListener("click", function(){ openLesson(si, ti); });
+    list.appendChild(b);
+  });
+}
+
+/* ================= SEARCH ================= */
+function allTopics(){
+  var out = [];
+  SUBJECTS.forEach(function(s, si){
+    s.topics.forEach(function(t, ti){ out.push({ s: si, t: ti, subj: s, topic: t }); });
+  });
+  return out;
+}
+function searchMatches(q){
+  q = q.trim().toLowerCase();
+  if (!q) return [];
+  var res = [];
+  SUBJECTS.forEach(function(s, si){
+    if (s.name.toLowerCase().indexOf(q) !== -1) res.push({ s: si, t: 0, label: s.name, sub: "Mata pelajaran" });
+  });
+  allTopics().forEach(function(x){
+    if (x.topic.title.toLowerCase().indexOf(q) !== -1)
+      res.push({ s: x.s, t: x.t, label: x.topic.title, sub: x.subj.name });
+  });
+  return res.slice(0, 8);
+}
+function wireSearch(){
+  var input = document.getElementById("searchInput");
+  var box = document.getElementById("suggest");
+  var selIdx = -1, lastRes = [];
+  function close(){ box.classList.remove("open"); selIdx = -1; }
+  function render(){
+    lastRes = searchMatches(input.value);
+    if (!input.value.trim()){ close(); return; }
+    if (!lastRes.length){
+      box.innerHTML = '<div class="empty">Tidak ditemukan. Coba kata lain, misalnya “newton”, “sel”, atau “inflasi”.</div>';
+    } else {
+      box.innerHTML = "";
+      lastRes.forEach(function(r, i){
+        var b = document.createElement("button");
+        b.type = "button"; b.setAttribute("role", "option");
+        if (i === selIdx) b.className = "sel";
+        b.innerHTML = '<span class="dot" style="background:' + SUBJECTS[r.s].color + '"></span><span>' + r.label + '</span><span class="s-sub">' + r.sub + '</span>';
+        b.addEventListener("click", function(){ openLesson(r.s, r.t); close(); });
+        box.appendChild(b);
+      });
+    }
+    box.classList.add("open");
+  }
+  input.addEventListener("input", render);
+  input.addEventListener("focus", render);
+  input.addEventListener("keydown", function(e){
+    if (!box.classList.contains("open") || !lastRes.length) return;
+    if (e.key === "ArrowDown"){ e.preventDefault(); selIdx = Math.min(selIdx + 1, lastRes.length - 1); render(); }
+    else if (e.key === "ArrowUp"){ e.preventDefault(); selIdx = Math.max(selIdx - 1, 0); render(); }
+    else if (e.key === "Escape"){ close(); }
+  });
+  document.addEventListener("click", function(e){
+    if (!e.target.closest(".search-wrap")) close();
+  });
+  document.getElementById("searchForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var res = searchMatches(input.value);
+    if (res.length){ var pick = (selIdx >= 0 && lastRes[selIdx]) ? lastRes[selIdx] : res[0]; openLesson(pick.s, pick.t); close(); }
+  });
+}
+
+/* ================= QUIZ RENDERING ================= */
+function buildQuestion(q, tag){
+  var card = document.createElement("div");
+  card.className = "qcard";
+  var html = "";
+  if (tag) html += '<div class="qtag">' + tag + '</div>';
+  html += '<p class="qq">' + q.q + '</p><div class="opts">';
+  q.opts.forEach(function(o, i){ html += '<button type="button" class="opt" data-i="' + i + '"><span class="letter">' + LETTERS[i] + '</span><span>' + o + '</span></button>'; });
+  html += '</div><div class="explain"><b>Pembahasan:</b> ' + q.ex + '</div>';
+  card.innerHTML = html;
+  var answered = false;
+  card.querySelectorAll(".opt").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if (answered) return;
+      answered = true;
+      var picked = +btn.getAttribute("data-i");
+      card.querySelectorAll(".opt").forEach(function(b2){
+        var i2 = +b2.getAttribute("data-i");
+        b2.disabled = true;
+        if (i2 === q.a) b2.classList.add("correct");
+        else if (i2 === picked) b2.classList.add("wrong");
+      });
+      card.querySelector(".explain").classList.add("show");
+      card.dispatchEvent(new CustomEvent("answered", { detail: { correct: picked === q.a } }));
+    });
+  });
+  return card;
+}
+
+/* ================= KUIS KILAT ================= */
+var kilatState = { total: 0, right: 0 };
+function startKilat(){
+  var pool = [];
+  allTopics().forEach(function(x){
+    x.topic.quiz.forEach(function(q){ pool.push({ q: q, subj: x.subj.name }); });
+  });
+  // Fisher-Yates shuffle
+  for (var i = pool.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  var picked = pool.slice(0, 5);
+  kilatState = { total: 0, right: 0 };
+  var body = document.getElementById("kilatBody");
+  body.innerHTML = "";
+  picked.forEach(function(item, n){
+    var card = buildQuestion(item.q, "Soal " + (n + 1) + " · " + item.subj);
+    card.addEventListener("answered", function(e){
+      kilatState.total++;
+      if (e.detail.correct) kilatState.right++;
+      updateKilatScore();
+    });
+    body.appendChild(card);
+  });
+  document.getElementById("kilatStatus").textContent = "Kuis kilat berjalan — jawab kelima soalnya!";
+  document.getElementById("kilatBtn").textContent = "Acak soal baru";
+  updateKilatScore();
+}
+function updateKilatScore(){
+  var el = document.getElementById("kilatScore");
+  el.textContent = "Skor: " + kilatState.right + " / " + kilatState.total + (kilatState.total === 5 ? " — selesai!" : "");
+  if (kilatState.total === 5){
+    document.getElementById("kilatStatus").textContent =
+      kilatState.right >= 4 ? "Hebat! Kamu menguasai sebagian besar materi." :
+      kilatState.right >= 2 ? "Bagus — baca lagi pembahasannya dan coba soal baru." :
+      "Tidak apa-apa, namanya juga latihan. Buka materinya lalu coba lagi!";
+  }
+}
+
+/* ================= LESSON VIEW ================= */
+function showHome(){
+  document.getElementById("lessonView").style.display = "none";
+  document.getElementById("homeView").style.display = "block";
+  renderSubjects(document.getElementById("filterInput").value);
+  renderPopular();
+  updateProgress();
+  markRail();
+  window.scrollTo({ top: 0 });
+}
+function openLesson(si, ti){
+  current = { s: si, t: ti };
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("lessonView").style.display = "block";
+  renderSidebar();
+  renderLesson();
+  markRail();
+  window.scrollTo({ top: 0 });
+}
+function renderSidebar(){
+  var s = SUBJECTS[current.s];
+  var sb = document.getElementById("sidebar");
+  var html = '<div class="subj-head"><span class="icon" style="background:' + s.soft + '">' + iconSVG(s) + '</span><b>' + s.name + '</b></div>';
+  html += '<div class="side-label">Topik dalam pelajaran ini</div><div class="side-topics">';
+  s.topics.forEach(function(t, ti){
+    html += '<button type="button" class="side-item' + (ti === current.t ? " active" : "") + (doneTopics[current.s + "-" + ti] ? " is-done" : "") + '" data-topic="' + ti + '">' + t.title + '<span class="tick">✓</span></button>';
+  });
+  html += '</div><div class="side-others"><div class="side-label">Pelajaran lain</div>';
+  SUBJECTS.forEach(function(s2, si){
+    if (si === current.s) return;
+    html += '<button type="button" class="side-item small" data-subj="' + si + '">' + s2.name + '</button>';
+  });
+  html += '</div>';
+  sb.innerHTML = html;
+  sb.querySelectorAll("[data-topic]").forEach(function(b){
+    b.addEventListener("click", function(){ openLesson(current.s, +b.getAttribute("data-topic")); });
+  });
+  sb.querySelectorAll("[data-subj]").forEach(function(b){
+    b.addEventListener("click", function(){ openLesson(+b.getAttribute("data-subj"), 0); });
+  });
+}
+function renderLesson(){
+  var s = SUBJECTS[current.s], t = s.topics[current.t];
+  var main = document.getElementById("lessonMain");
+  var key = current.s + "-" + current.t;
+  var isDone = !!doneTopics[key];
+  var html = "";
+  html += '<div class="crumbs"><button type="button" id="backBtn">← Semua pelajaran</button></div>';
+  html += '<div class="qtag" style="font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:' + s.color + '">' + s.name + '</div>';
+  html += '<h1>' + t.title + '</h1>';
+  html += '<div class="lesson-meta"><span>' + t.kelas + '</span><span>± ' + t.menit + ' menit baca</span><span>2 soal latihan</span>' + (isDone ? '<span>Sudah selesai ✓</span>' : '') + '</div>';
+  html += '<div class="lesson-body">';
+  t.body.forEach(function(p){ html += '<p>' + p + '</p>'; });
+  html += '</div>';
+  html += '<div class="keybox"><h3>Poin penting</h3><ul>';
+  t.points.forEach(function(p){ html += '<li>' + p + '</li>'; });
+  html += '</ul></div>';
+  html += '<div class="example"><h3>Contoh: ' + t.example.title + '</h3><ol>';
+  t.example.steps.forEach(function(st){ html += '<li>' + st + '</li>'; });
+  html += '</ol></div>';
+  html += '<div class="done-row"><button type="button" class="btn ' + (isDone ? 'ghost' : 'navy') + '" id="doneBtn">' + (isDone ? 'Sudah ditandai selesai — batalkan?' : 'Tandai topik ini selesai') + '</button><span class="state" id="doneState">' + (isDone ? 'Topik ini sudah masuk daftar selesaianmu.' : 'Selesaikan latihan di bawah, lalu tandai topik ini.') + '</span></div>';
+  html += '<div class="lesson-quiz"><h2>Latihan soal</h2><p class="lead">Pilih jawabanmu — hasilnya dan pembahasannya langsung muncul. Skor latihan ini: <b id="lessonScore">0 / 0</b></p><div id="lessonQuiz"></div></div>';
+  html += '<div class="lesson-nav">';
+  if (current.t > 0) html += '<button type="button" class="btn ghost" id="prevBtn">← ' + s.topics[current.t - 1].title + '</button>'; else html += '<span></span>';
+  if (current.t < s.topics.length - 1) html += '<button type="button" class="btn" id="nextBtn">' + s.topics[current.t + 1].title + ' →</button>';
+  else html += '<button type="button" class="btn" id="nextBtn">Kembali ke katalog →</button>';
+  html += '</div>';
+  main.innerHTML = html;
+
+  document.getElementById("backBtn").addEventListener("click", showHome);
+  var score = { total: 0, right: 0 };
+  var quizBox = document.getElementById("lessonQuiz");
+  t.quiz.forEach(function(q, n){
+    var card = buildQuestion(q, "Soal " + (n + 1));
+    card.addEventListener("answered", function(e){
+      score.total++; if (e.detail.correct) score.right++;
+      document.getElementById("lessonScore").textContent = score.right + " / " + score.total;
+    });
+    quizBox.appendChild(card);
+  });
+  document.getElementById("doneBtn").addEventListener("click", function(){
+    if (doneTopics[key]) delete doneTopics[key]; else doneTopics[key] = true;
+    updateProgress(); renderSidebar(); renderLesson();
+    window.scrollTo({ top: 0 });
+  });
+  var prev = document.getElementById("prevBtn");
+  if (prev) prev.addEventListener("click", function(){ openLesson(current.s, current.t - 1); });
+  document.getElementById("nextBtn").addEventListener("click", function(){
+    if (current.t < s.topics.length - 1) openLesson(current.s, current.t + 1); else showHome();
+  });
+}
+
+/* ================= INIT ================= */
+renderRail();
+renderSubjects("");
+renderPopular();
+updateProgress();
+wireSearch();
+document.getElementById("filterInput").addEventListener("input", function(e){ renderSubjects(e.target.value); });
+document.getElementById("kilatBtn").addEventListener("click", startKilat);
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var parts = b.getAttribute("data-goto").split(",");
+    openLesson(subjIndex(parts[0]), +parts[1]);
+  });
+});
+markRail();
+    </script>
+  </body>
+</html>
